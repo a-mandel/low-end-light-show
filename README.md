@@ -4,6 +4,10 @@ Live visuals painted by the band's sound. Open index.html (or the GitHub Pages l
 
 Keys: Space next set, 1 2 3 looks, L library, S settings, / search, C camera, H hide controls, F fullscreen.
 
+Voice: tap Talk to it, or press V. It listens on top of whatever is playing. Say something three times and it becomes the theme, with video from Wikimedia Commons. Say a Library theme by name to switch to it. Color words tint the paint. Spoken commands: hold that, let it go, clear the room, next set, next picture. The dials are under Settings, Voice.
+
+listen-test.html is the lab page for trying voice ideas and copying a test report.
+
 ## Credits
 
 Event Horizon recording by André Mandel and friends. All rights reserved.

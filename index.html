@@ -90,6 +90,10 @@ body.remote #remote{display:grid;gap:14px;padding:max(16px,env(safe-area-inset-t
 .cues select{width:auto;min-height:38px;font-size:14px;flex:1}
 #tp{position:fixed;right:16px;bottom:16px;width:min(720px,calc(100vw - 320px));padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #tp[hidden],#toast[hidden],#rowCyc[hidden],#rowBars[hidden],#picHint[hidden]{display:none}
+#vcap{position:fixed;left:16px;top:16px;padding:8px 14px;font-size:13px;font-weight:700;max-width:min(46vw,560px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:4;pointer-events:none;border-radius:999px}
+#vcap[hidden]{display:none}
+body.clean #vcap{display:none}
+@media(max-width:700px){#vcap{top:auto;bottom:16px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px)}body.withTp #vcap{bottom:150px}}
 #toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);padding:12px 18px;font-weight:700;z-index:6;max-width:calc(100vw - 32px);text-align:center}
 #tp input[type=range]{flex:1 1 90px}
 #tp .tpv{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}#tp .tpv input{width:90px;flex:none}
@@ -149,15 +153,16 @@ body.hideUi #tools,body.hideUi #tp,body.hideUi #hud{opacity:0;pointer-events:non
 
 <div id="gate" class="glass">
   <h1>Low End Light Show</h1>
-  <p>Your bass paints the room. The note picks the color, the key sets the palette, every attack throws paint and the tempo drives the motion.</p>
+  <p>Your bass paints the room. The note picks the color, the key sets the palette, every attack throws paint and the tempo drives the motion. Or talk to it: say something three times and it takes over the screen, with video.</p>
   <div class="row">
     <button class="pri" id="bJam">Play Event Horizon</button>
     <button id="bLive">Plug in my bass</button>
     <button id="bDemo">Play the demo riff</button>
+    <button id="bVoice">Talk to it</button>
     <label class="btn">Open a recording<input type="file" class="fIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.aif,.aiff,.opus" hidden></label>
   </div>
   <p id="msg" class="small"></p>
-  <p class="small" style="margin:0">Play a riff twice in a row and it locks in with its own scene and a wave of color. Keys: H hides everything (on a phone the controls fade by themselves while the show runs, tap to bring them back), F fullscreen, 1 2 3 change the look, Space or the big button jumps to the next scene set, S opens settings, L opens the library, T switches theme, N jumps to the next picture, X stops the sound, C turns the camera on or off, arrows skip through a recording (Shift for 30s), P pauses it, / opens live image and video search. Drop images or video on the screen to add them to the current scene's theme. A MIDI footswitch also changes scenes.</p>
+  <p class="small" style="margin:0">Play a riff twice in a row and it locks in with its own scene and a wave of color. Keys: H hides everything (on a phone the controls fade by themselves while the show runs, tap to bring them back), F fullscreen, 1 2 3 change the look, Space or the big button jumps to the next scene set, S opens settings, L opens the library, T switches theme, N jumps to the next picture, X stops the sound, C turns the camera on or off, arrows skip through a recording (Shift for 30s), P pauses it, / opens live image and video search, V starts or stops voice. Drop images or video on the screen to add them to the current scene's theme. A MIDI footswitch also changes scenes.</p>
 </div>
 
 <div id="hud" class="glass">
@@ -167,7 +172,7 @@ body.hideUi #tools,body.hideUi #tp,body.hideUi #hud{opacity:0;pointer-events:non
 </div>
 
 <nav id="menu" class="glass" hidden aria-label="Menu">
-  <button type="button" data-m="lib">Library</button><button type="button" data-m="search">Search</button>
+  <button type="button" data-m="lib">Library</button><button type="button" data-m="search">Search</button><button type="button" data-m="voice" id="mVoice">Voice</button>
   <button type="button" data-m="set">Settings</button><button type="button" data-m="fs">Fullscreen</button>
   <button type="button" data-m="hud" id="mHud">Show note readout</button>
 </nav>
@@ -192,6 +197,7 @@ body.hideUi #tools,body.hideUi #tp,body.hideUi #hud{opacity:0;pointer-events:non
   <button type="button" id="rFull">Open the full controls</button>
 </section>
 <div id="toast" class="glass" role="status" hidden></div>
+<div id="vcap" class="glass" hidden></div>
 
 <div id="tools"><button class="glass" id="bMenu" type="button" aria-expanded="false">Menu</button><button id="big" type="button"><span id="bigT">Next set</span><small id="bigS"></small></button><button class="glass" id="bLib">Library</button><button class="glass" id="bSearch">Search</button><button class="glass" id="bSet">Settings</button><button class="glass" id="bFs">Fullscreen</button></div>
 
@@ -231,7 +237,7 @@ body.hideUi #tools,body.hideUi #tp,body.hideUi #hud{opacity:0;pointer-events:non
 <aside id="panel" class="glass" hidden>
   <h2>Source</h2>
   <div class="row" style="margin:0">
-    <button id="pJam">Event Horizon</button><button id="pLive">Live input</button><button id="pDemo">Demo riff</button><button id="pStop">Stop</button>
+    <button id="pJam">Event Horizon</button><button id="pLive">Live input</button><button id="pDemo">Demo riff</button><button id="pVoice">Voice</button><button id="pStop">Stop</button>
     <label class="btn">Recording<input type="file" class="fIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.aif,.aiff,.opus" hidden></label>
   </div>
   <p class="small" style="margin:0">Phone remote: open this same page on your phone and add #remote to the end of the link. Both need to be signed in to your account.</p>
@@ -241,6 +247,13 @@ body.hideUi #tools,body.hideUi #tp,body.hideUi #hud{opacity:0;pointer-events:non
   <label class="f"><span>Playback volume <em id="vVol"></em></span><input type="range" id="vol" min="0" max="2" step="0.05"></label>
   <label class="f"><span>Sensitivity <em id="vSens"></em></span><input type="range" id="sens" min="0.25" max="4" step="0.05"></label>
   <label class="f"><span>Noise gate <em id="vGate"></em></span><input type="range" id="gateR" min="0.002" max="0.05" step="0.001"></label>
+  <h2>Voice</h2>
+  <p class="small" style="margin:0">Voice listens on top of whatever is playing. Say something a few times and it becomes the theme, with video from Wikimedia Commons. Say a Library theme by name and it switches to it. Color words tint the paint. You can also say hold that, let it go, clear the room, next set or next picture.</p>
+  <label class="f"><span>Mentions to take over <em id="vSpkAt"></em></span><input type="range" id="spkAt" min="2" max="5" step="1"></label>
+  <label class="f"><span>Remember words for <em id="vSpkWin"></em></span><input type="range" id="spkWin" min="15" max="120" step="5"></label>
+  <label class="chk"><input type="checkbox" id="spkPhotos">Use photos when there is no clip</label>
+  <label class="chk"><input type="checkbox" id="spkPaint">My voice also paints (can fight listening on iPhone)</label>
+  <label class="chk"><input type="checkbox" id="spkCap">Show what it hears</label>
   <h2>Camera</h2>
   <p class="small" style="margin:0">Put a camera on your mic stand. Your iPhone works as a Mac webcam through Continuity Camera. The visuals stay on screen and you appear inside them. Cameras only work in the downloaded file opened in Chrome.</p>
   <label class="f">Show me<select id="camMode"><option value="off">Off</option><option value="sing">When I sing</option><option value="on">Always</option></select></label>
@@ -299,6 +312,12 @@ if(!S.mig2){S.mig2=1;
   if(!S.themes.some(t=>t.id==='desert'))S.themes.push({id:'desert',name:'Desert'});
   if(!S.keyMap[4])S.keyMap[4]='nebula';if(!S.keyMap[9])S.keyMap[9]='desert';}
 const save=()=>{try{localStorage.setItem('lels',JSON.stringify(S))}catch(e){}};
+if(S.spkAt==null)S.spkAt=3;if(S.spkWin==null)S.spkWin=60;if(S.spkPhotos==null)S.spkPhotos=true;if(S.spkCap==null)S.spkCap=true;
+if(S.spkPaint==null)S.spkPaint=!matchMedia('(pointer:coarse)').matches;
+{const gone=S.themes.filter(t=>t.voice).map(t=>t.id);   // spoken themes are made fresh each session
+ if(gone.length||S.sets.some(x=>x.voice)){S.themes=S.themes.filter(t=>!t.voice);S.sets=S.sets.filter(x=>!x.voice);S.sets.forEach(x=>{x.themes=x.themes.filter(id=>!gone.includes(id));});
+  for(const k in S.keyMap)if(gone.includes(S.keyMap[k]))delete S.keyMap[k];if(gone.includes(S.theme))S.theme=(S.themes[0]&&S.themes[0].id)||'nebula';S.setIx=0;}}
+let spkToggle=()=>{},spkOn=false,spkTint=null;
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
 const say=t=>{$('#msg').textContent=t};
 
@@ -897,6 +916,7 @@ function frame(ts){
     const c=hex(S.cols[A.pc]);for(let i=0;i<3;i++)NC[i]+=(c[i]-NC[i])*Math.min(1,dt*12);
   }
   if(A.key>=0){const c=hex(S.cols[A.key]),m=A.min?.75:1;for(let i=0;i<3;i++)KC[i]+=(c[i]*m-KC[i])*Math.min(1,dt*1.2);}
+  if(spkTint&&T<spkTint.until){for(let i=0;i<3;i++){KC[i]+=(spkTint.c[i]-KC[i])*Math.min(1,dt*5);NC[i]+=(spkTint.c[i]-NC[i])*Math.min(1,dt*3);}}
   if(ok){
     const tmd=themeMed(dt);
     gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[1-cur]);gl.viewport(0,0,SW,SH);gl.useProgram(sim.p);
@@ -988,7 +1008,8 @@ function addFiles(theme,files){const fs=[...files].filter(isMedia);if(!fs.length
   const th=S.themes.find(t=>t.id===theme);toast('Added '+fs.length+' to '+(th?th.name:'theme')+'.',3000);return fs.length;}
 addEventListener('drop',e=>{e.preventDefault();takeFiles(e.dataTransfer&&e.dataTransfer.files);});
 $('#rCols').onclick=()=>{S.cols=DEF.slice();save();drawSw();};
-const sliders=[['sens','vSens',v=>v.toFixed(2)+'x',v=>{if(inG)inG.gain.value=v}],['gateR','vGate',v=>v.toFixed(3),null,'gate'],['grit','vGrit',v=>Math.round(v*100)+'%'],['trail','vTrail',v=>(((v-.95)/.045)*100|0)+'%'],['wave','vWave',v=>Math.round(v*100)+'%'],['camA','vCamA',v=>Math.round(v*100)+'%'],['imgA','vImgA',v=>Math.round(v*100)+'%'],['cyc','vCyc',v=>Math.round(v)+'s',null,'picEvery'],['vol','vVol',v=>Math.round(v*100)+'%',v=>{if(mon)mon.gain.value=S.monitor?v:0;const t=document.getElementById('tpVol');if(t)t.value=v;}]];
+const TIMES_SPK=['','once','twice','three times','four times','five times'];
+const sliders=[['sens','vSens',v=>v.toFixed(2)+'x',v=>{if(inG)inG.gain.value=v}],['gateR','vGate',v=>v.toFixed(3),null,'gate'],['grit','vGrit',v=>Math.round(v*100)+'%'],['trail','vTrail',v=>(((v-.95)/.045)*100|0)+'%'],['wave','vWave',v=>Math.round(v*100)+'%'],['camA','vCamA',v=>Math.round(v*100)+'%'],['imgA','vImgA',v=>Math.round(v*100)+'%'],['cyc','vCyc',v=>Math.round(v)+'s',null,'picEvery'],['vol','vVol',v=>Math.round(v*100)+'%',v=>{if(mon)mon.gain.value=S.monitor?v:0;const t=document.getElementById('tpVol');if(t)t.value=v;}],['spkAt','vSpkAt',v=>TIMES_SPK[v|0]||v+' times'],['spkWin','vSpkWin',v=>Math.round(v)+'s']];
 for(const [id,out,fmt,fx,key] of sliders){
   const el=$('#'+id),k=key||id;el.value=S[k];$('#'+out).textContent=fmt(+S[k]);
   el.addEventListener('input',()=>{S[k]=+el.value;$('#'+out).textContent=fmt(S[k]);if(fx)fx(S[k]);save();});
@@ -1170,6 +1191,7 @@ addEventListener('keydown',e=>{
   else if(k==='n')nextPic();
   else if(k==='t'){const i=S.themes.findIndex(t=>t.id===S.theme);setTheme(S.themes[(i+1)%S.themes.length].id,'Now showing ');}
   else if(k==='x')stopAll();
+  else if(k==='v')spkToggle();
   else if(k==='c'){camMode(S.camMode==='off'?'on':'off');camStart();toast(S.camMode==='off'?'Camera off.':'Camera on.',2000);}
   else if(e.key==='ArrowRight')skip(e.shiftKey?30:10);
   else if(e.key==='ArrowLeft')skip(e.shiftKey?-30:-10);
@@ -1178,6 +1200,185 @@ addEventListener('keydown',e=>{
   else if(k>='1'&&k<='3')setScene(+k-1);
 });
 let idleT;addEventListener('pointermove',()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500);});
+/* ---------- Voice: spoken words become themes, on top of whatever is playing ---------- */
+{
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+const STOPW=new Set(('a able about above actually after again ah all almost already also although always am an and another any anybody '+
+ 'anymore anyone anything anyway are arent around as ask asked at away back basically be became because become been '+
+ 'before being below between bit both but by bye came can cant cause come comes coming could couldnt day did didnt '+
+ 'do does doesnt doing done dont down during each either else end enough even ever every everybody everyone '+
+ 'everything exactly feel feels felt few find first for from get gets getting give given go goes going gone gonna '+
+ 'good got gotta great guess had hadnt happen happened has hasnt have havent having he hear heard hello her here '+
+ 'heres hers hey hi him his hmm how however huh i id if ill im in into is isnt it its ive just keep kind kinda '+
+ 'know last later least let lets like little look looked looking looks lot lots made make makes making many may '+
+ 'maybe me mean means might mine more most much must my myself need needs never new next nice no none nor not '+
+ 'nothing now of off oh ok okay on once one only onto or other others our out over own part people please pretty '+
+ 'probably put quite rather really right said same saw say saying says see seem seems seen she should shouldnt '+
+ 'show since so some somebody somehow someone something sometimes sort start started still stuff such sure take '+
+ 'talk talked talking tell than thank thanks that thats the their them then there theres these they theyre thing '+
+ 'things think thinking this those though thought through time times to today together told too took toward try '+
+ 'trying two uh um under until up upon us use used using very wait want wanted wants was wasnt way we well went '+
+ 'were werent weve what whatever whats when where whether which while who whole whom whose why will with within '+
+ 'without wonder wont word words would wouldnt wow yeah year years yep yes yet you youd youll your youre yours '+
+ 'youve test testing').split(' '));
+const COLW={red:'#e3212b',blue:'#1f5bff',green:'#1fae4d',yellow:'#ffd21f',orange:'#ff7a1a',purple:'#7a2fe0',violet:'#8a3ff0',
+ pink:'#ff5fa8',turquoise:'#19c9c0',teal:'#0f9d9a',gold:'#e2a91c',golden:'#e2a91c',silver:'#b9c0c8',black:'#000000',white:'#f4f1ea',
+ crimson:'#c8102e',scarlet:'#ff2400',magenta:'#e0189c',cyan:'#12c8ee',indigo:'#3b2bb8',lavender:'#b497f0',amber:'#ffb000',
+ emerald:'#10a567',maroon:'#7a1027',navy:'#12256b',brown:'#7b4a22',gray:'#8a8f98',grey:'#8a8f98',beige:'#d9c7a3',burgundy:'#7d1535',
+ fuchsia:'#f01ac8',aqua:'#1fd6d0'};
+const CMDS={clear:/clear the room/g,hold:/hold that/g,release:/let it go/g,nextset:/next set/g,nextpic:/next picture/g};
+const CMD_STRIP=/clear the room|hold that|let it go|next set|next picture/gi;
+const TIMES=['','once','twice','three times','four times','five times'];
+const cap=$('#vcap');
+let rec=null,want=false,blocked=false,committed=[],session=[],clearedAt=0,held=false,cmdSeen={},takenAt={},themeAt=0,painted=false;
+
+/* words into units: single words, with names like Bob Marley kept whole */
+const surface={};
+const canon=low=>{const c=(low.length>3&&/[^su]s$/.test(low)&&!/is$/.test(low))?low.slice(0,-1):low;return surface[c]||(surface[c]=low);};
+const units=text=>{
+  const toks=(text||'').replace(CMD_STRIP,' . ').match(/[A-Za-z0-9À-ɏ'’]+|[.!?,;:]/g)||[];
+  const Wd=[];let brk=false;
+  toks.forEach(t=>{if(/^[.!?,;:]$/.test(t)){brk=true;return;}const s=t.replace(/['’]/g,'');if(!s)return;
+    Wd.push({low:canon(s.toLowerCase()),cap:/^[A-ZÀ-Þ]/.test(s),brk});brk=false;});
+  const out=[];let lastIdx=-10,i=0;
+  while(i<Wd.length){const w=Wd[i];
+    if(w.cap&&!STOPW.has(w.low)&&w.low.length>1){let j=i+1;const seen={[w.low]:1};
+      while(j<Wd.length&&j-i<3&&Wd[j].cap&&!Wd[j].brk&&!STOPW.has(Wd[j].low)&&!seen[Wd[j].low]){seen[Wd[j].low]=1;j++;}
+      if(j-i>=2){out.push({w:Wd.slice(i,j).map(x=>x.low).join(' '),adj:!w.brk&&lastIdx===i-1});lastIdx=j-1;i=j;continue;}}
+    if(!STOPW.has(w.low)&&w.low.length>2){out.push({w:w.low,adj:!w.brk&&lastIdx===i-1});lastIdx=i;}
+    i++;}
+  return out;};
+
+/* clips: Wikimedia Commons video first, photos only when no clip exists; answers are remembered on this device */
+const VC_KEY='lels_voice';
+const vcache=(()=>{try{return JSON.parse(localStorage.getItem(VC_KEY)||'{}')||{}}catch(e){return {}}})();
+const vsave=()=>{const ks=Object.keys(vcache);if(ks.length>300)ks.sort((a,b)=>vcache[a].ts-vcache[b].ts).slice(0,ks.length-300).forEach(k=>delete vcache[k]);
+  try{localStorage.setItem(VC_KEY,JSON.stringify(vcache))}catch(e){}};
+const slug=w=>w.replace(/[^a-z0-9]+/g,'-');
+const title=w=>w.replace(/(^|\s)[a-zà-ɏ]/g,c=>c.toUpperCase());
+const TH={};
+const clipsFor=async q=>{
+  const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent('filetype:video '+q)+'&prop=videoinfo&viprop=url|mime|derivatives&viurlwidth=320';
+  const r=await fetch(u);if(!r.ok)throw new Error('search '+r.status);const j=await r.json();
+  return Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0)).map(x=>{const v=x.videoinfo&&x.videoinfo[0];if(!v)return null;
+    const ds=(v.derivatives||[]).filter(d=>/webm/.test(d.type||'')&&d.height&&d.height<=480).sort((a,b)=>b.height-a.height);
+    const d=ds[0]||(/webm/.test(v.mime||'')?{src:v.url}:null);
+    return d?{src:d.src,thumb:v.thumburl||'',name:String(x.title||'').replace(/^File:/,'').replace(/\.[a-z0-9]+$/i,'').replace(/_/g,' '),credit:'Wikimedia Commons'}:null;}).filter(Boolean).slice(0,5);};
+const jobs=[];let active=0;
+const pump=()=>{while(active<2&&jobs.length){const j=jobs.pop();active++;j.run().then(()=>{active--;pump();});}};
+const load=word=>{
+  const t=TH[word]||(TH[word]={id:'v_'+slug(word),state:'idle',n:0});
+  if(t.state!=='idle')return t;
+  t.state='loading';
+  const addClips=list=>{list.forEach((c,i)=>{const id='vw:'+t.id+':'+i;if(!LIB.some(x=>x.id===id))LIB.push({id,theme:t.id,name:c.name,type:'video',remote:true,src:c.src,thumb:c.thumb,credit:c.credit});});t.n=list.length;};
+  const fin=()=>{t.state=t.n?'ready':'none';tick();};
+  const c=vcache[word];
+  if(c&&c.v&&c.v.length&&Date.now()-c.ts<7*864e5){addClips(c.v);fin();return t;}
+  jobs.push({word,run:()=>clipsFor(word).then(async list=>{
+      if(list.length){addClips(list);vcache[word]={ts:Date.now(),v:list};vsave();return;}
+      if(!S.spkPhotos)return;
+      const ph=await searchMedia(word,'photos');let k=0;
+      for(const x of ph.slice(0,8)){if(k>=4)break;
+        try{let b;try{b=await grab(x.src)}catch(e){if(x.alt)b=await grab(x.alt);else throw e;}
+          libAdd(t.id,new File([b],x.name||word,{type:b.type||'image/jpeg'}),undefined,false);k++;}catch(e){}}
+      t.n=k;}).catch(()=>{}).then(fin)});
+  if(jobs.length>6){const old=jobs.shift();if(TH[old.word])TH[old.word].state='idle';}
+  pump();return t;};
+
+const libTheme=word=>S.themes.find(t=>!t.voice&&(t.id===word||String(t.name).toLowerCase()===word||String(t.name).toLowerCase().split(/[^a-z0-9]+/).some(p=>p.length>3&&p===word)));
+const take=word=>{
+  if(COLW[word]){spkTint={c:hex(COLW[word]),until:T+12};return true;}
+  const lib=libTheme(word);
+  if(lib){if(lib.id!==S.theme){const si=S.sets.findIndex(x=>x.themes.includes(lib.id));if(si>=0)S.setIx=si;setTheme(lib.id,'You said '+word+'. ');KICK.r++;A.rf=1;}return true;}
+  const t=load(word);
+  if(t.state==='loading'||t.state==='idle')return false;
+  if(t.state==='none'){if(!t.told){t.told=1;toast('No clip found for '+word+'.',2500);}return true;}
+  if(!S.themes.some(x=>x.id===t.id))S.themes.push({id:t.id,name:title(word),voice:true});
+  let sp=S.sets.find(x=>x.id==='spoken');if(!sp){sp={id:'spoken',name:'Spoken',themes:[],voice:true};S.sets.push(sp);}
+  if(!sp.themes.includes(t.id))sp.themes.push(t.id);
+  S.setIx=S.sets.indexOf(sp);
+  if(t.id!==S.theme){setTheme(t.id,'You said '+word+'. ');KICK.r++;A.rf=1;}
+  return true;};
+
+/* the ladder: count each thing said inside the memory window, the most recent one to reach the mark takes over */
+const tick=()=>{
+  if(!spkOn)return;
+  const now=Date.now(),win=(S.spkWin||60)*1000,thr=Math.max(2,Math.min(5,S.spkAt|0||3));
+  committed=committed.filter(e=>now-e.t<win);
+  const all=[];let prevKept=false;
+  committed.concat(session).forEach(e=>{const ok=now-e.t<win&&e.t>clearedAt;if(ok)all.push({w:e.w,t:e.t,adj:e.adj&&prevKept});prevKept=ok;});
+  const pair={};
+  for(let i=1;i<all.length;i++){if(all[i].adj&&all[i].w!==all[i-1].w&&!all[i].w.includes(' ')&&!all[i-1].w.includes(' ')){const k=all[i-1].w+' '+all[i].w;pair[k]=(pair[k]||0)+1;}}
+  const merged=[];
+  for(let i=0;i<all.length;i++){const nx=all[i+1],k=nx&&nx.adj?all[i].w+' '+nx.w:'';if(k&&pair[k]>=2){merged.push({w:k,t:nx.t});i++;}else merged.push(all[i]);}
+  const counts={},last={};
+  merged.forEach(e=>{counts[e.w]=(counts[e.w]||0)+1;if(!last[e.w]||e.t>last[e.w])last[e.w]=e.t;});
+  const words=Object.keys(counts).sort((a,b)=>last[b]-last[a]);
+  words.forEach(w=>{if(counts[w]>=thr-1&&!COLW[w]&&!libTheme(w))load(w);});     // start fetching one mention early
+  // newest first: a color tints right away, the newest thing that is not a color takes the screen once its clip is in
+  for(const w of words){
+    if(counts[w]<thr||(takenAt[w]||0)>=last[w])continue;
+    if(COLW[w]){take(w);takenAt[w]=last[w];continue;}
+    if(held||last[w]<=themeAt)break;
+    if(take(w)){takenAt[w]=last[w];themeAt=last[w];}
+    break;}
+  if(S.spkCap){const line=words.slice(0,4).map(w=>w+' '+Math.min(counts[w],thr)+'/'+thr).join('   ');
+    cap.textContent=(held?'Held. ':'')+(line||'Listening. Say something '+TIMES[thr]+'.');}
+};
+
+const onResult=ev=>{
+  const now=Date.now();let fin='',inter='';
+  for(let i=0;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else inter+=r[0].transcript+' ';}
+  const said=(fin+inter).toLowerCase();
+  Object.keys(CMDS).forEach(name=>{const n=(said.match(CMDS[name])||[]).length;
+    if(n>(cmdSeen[name]||0)){cmdSeen[name]=n;
+      if(name==='clear'){clearedAt=now;committed=[];held=false;takenAt={};themeAt=0;toast('Cleared.',1500);}
+      else if(name==='hold'){held=true;toast('Held. Say let it go to release.',2500);}
+      else if(name==='release'){held=false;toast('Released.',1500);}
+      else if(name==='nextset')nextSet();
+      else if(name==='nextpic')nextPic();}});
+  // the last word of the part still being heard may be half a word, so it waits for the next update
+  const us=units(fin+' '+inter.replace(/\s+$/,'').replace(/\S+$/,'')),next=[];
+  for(let j=0;j<us.length;j++)next.push({w:us[j].w,adj:us[j].adj,t:(session[j]&&session[j].w===us[j].w)?session[j].t:now});
+  session=next;tick();
+};
+const closeSession=()=>{committed=committed.concat(session);session=[];cmdSeen={};};
+const sync=()=>{const b=$('#pVoice');if(b)b.classList.toggle('on',spkOn);const m=$('#mVoice');if(m)m.textContent=spkOn?'Stop voice':'Voice';
+  const g=$('#bVoice');if(g)g.textContent=spkOn?'Stop listening':'Talk to it';cap.hidden=!(spkOn&&S.spkCap);};
+const paint=async()=>{               // optional: the same microphone also feeds the paint engine
+  if(mode||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+  try{initAudio();try{await ctx.resume()}catch(e){}
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(mode||!spkOn){st.getTracks().forEach(t=>t.stop());return;}
+    stopSources();srcStream=st;srcNode=ctx.createMediaStreamSource(st);mode='live';route();syncSrc();painted=true;}catch(e){}};
+const startRec=()=>{
+  rec=new SRC();rec.continuous=true;rec.interimResults=true;rec.lang='en-US';
+  rec.onresult=onResult;
+  rec.onerror=e=>{const c=(e&&e.error)||'';if(c==='no-speech'||c==='aborted')return;
+    if(c==='not-allowed'||c==='service-not-allowed'){blocked=true;toast('The microphone or speech permission was refused. Allow it for this page, then try again.',7000);}};
+  rec.onend=()=>{closeSession();if(want&&!blocked)setTimeout(()=>{if(want){try{startRec()}catch(e){off()}}},250);else off();};
+  rec.start();};
+const on=()=>{
+  if(!SRC){toast('This browser has no live listening. Use Chrome on the laptop or Safari on iPhone.',7000);return;}
+  want=true;blocked=false;spkOn=true;
+  try{startRec()}catch(e){off();toast("Couldn't start listening.",4000);return;}
+  started();sync();tick();
+  toast('Listening. Say something '+TIMES[Math.max(2,Math.min(5,S.spkAt|0||3))]+' and it takes over.',4500);
+  if(S.spkPaint)paint();};
+const off=()=>{
+  want=false;spkOn=false;
+  if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null;}
+  closeSession();
+  if(painted){painted=false;if(mode==='live'){stopSources();mode='';A.amt=0;A.lvl=0;syncSrc();}}
+  sync();};
+spkToggle=()=>{spkOn?off():on();};
+$('#bVoice').onclick=spkToggle;$('#pVoice').onclick=spkToggle;
+$('#spkPhotos').checked=S.spkPhotos;$('#spkPhotos').onchange=e=>{S.spkPhotos=e.target.checked;save();};
+$('#spkPaint').checked=S.spkPaint;$('#spkPaint').onchange=e=>{S.spkPaint=e.target.checked;save();if(spkOn){if(S.spkPaint)paint();else if(painted){painted=false;if(mode==='live'){stopSources();mode='';A.amt=0;A.lvl=0;syncSrc();}}}};
+$('#spkCap').checked=S.spkCap;$('#spkCap').onchange=e=>{S.spkCap=e.target.checked;save();sync();tick();};
+setInterval(tick,1000);
+sync();
+}
 /* ---------- phone layout: one menu, controls fade while the show runs ---------- */
 {
 const menu=$('#menu'),mb=$('#bMenu');
@@ -1186,11 +1387,11 @@ mb.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;mb.setAttribute('ari
 const hudOn=v=>{S.hudOn=v;save();document.body.classList.toggle('hudOn',v);$('#mHud').textContent=v?'Hide note readout':'Show note readout';};
 hudOn(!!S.hudOn);
 menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;closeMenu();
-  if(m==='lib')toggleLib();else if(m==='search')openSearch();else if(m==='set')togglePanel();else if(m==='fs')fs();else if(m==='hud')hudOn(!S.hudOn);});
+  if(m==='lib')toggleLib();else if(m==='search')openSearch();else if(m==='set')togglePanel();else if(m==='fs')fs();else if(m==='voice')spkToggle();else if(m==='hud')hudOn(!S.hudOn);});
 let hideT;
 const narrow=()=>matchMedia('(max-width:700px)').matches||matchMedia('(pointer:coarse)').matches;
 const busy=()=>!menu.hidden||!$('#panel').hidden||!$('#lib').hidden||!$('#search').hidden||!$('#gate').hidden;
-const running=()=>mode==='live'||mode==='demo'||(audioEl&&!audioEl.paused);
+const running=()=>mode==='live'||mode==='demo'||spkOn||(audioEl&&!audioEl.paused);
 function wake(){document.body.classList.remove('hideUi');clearTimeout(hideT);hideT=setTimeout(()=>{if(narrow()&&running()&&!busy())document.body.classList.add('hideUi');else wake();},4000);}
 addEventListener('pointerdown',e=>{const was=document.body.classList.contains('hideUi');if(!e.target.closest('#menu,#bMenu'))closeMenu();wake();if(was&&!e.target.closest('#tools,#tp'))e.preventDefault();},true);
 addEventListener('keydown',wake,true);
