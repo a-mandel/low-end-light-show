@@ -6,60 +6,88 @@
 <meta name="robots" content="noindex">
 <title>Audio Painter, listening test</title>
 <style>
-  :root { --hue: 210; --ink: #f2efe9; --dim: rgba(242,239,233,.6); --line: rgba(242,239,233,.16); }
+  :root { --c1: hsl(210 85% 46%); --c2: hsl(250 80% 18%); --level: 0; --nhue: 0;
+    --ink: #f2efe9; --dim: rgba(242,239,233,.62); --line: rgba(242,239,233,.16); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; background: #050507; color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
   body { display: flex; flex-direction: column; overflow: hidden;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 
-  /* the room: color first, then pictures on top of it once they arrive */
-  #room, .pic, #scrim { position: fixed; inset: 0; z-index: 0; }
-  #room { opacity: 0; transition: opacity 1.2s ease;
-    background: radial-gradient(120% 90% at 50% 40%, hsl(var(--hue) 85% 46%) 0%, hsl(calc(var(--hue) + 40) 80% 18%) 55%, #050507 100%); }
+  /* the room, back to front: color, pictures, double exposure, sound glow, scrim */
+  #room, .pic, #picC, #glow, #scrim { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  #room { opacity: 0; transition: opacity .6s ease;
+    background: radial-gradient(120% 90% at 50% 40%, var(--c1) 0%, var(--c2) 55%, #050507 100%); }
+  body.tint #room { opacity: .7; }
   body.themed #room { opacity: 1; animation: breathe 5s ease-in-out infinite; }
   @keyframes breathe { 0%,100% { filter: brightness(.9) saturate(1); } 50% { filter: brightness(1.15) saturate(1.25); } }
-  .pic { background-size: cover; background-position: center; opacity: 0; transition: opacity 1.4s ease;
+  .pic, #picC { background-size: cover; background-position: center; opacity: 0; transition: opacity 1.4s ease;
     transform: scale(1.04); }
-  body.hint .pic.on { opacity: .38; }
+  body.hint .pic.on { opacity: .4; }
   body.themed .pic.on { opacity: 1; animation: drift 14s ease-in-out infinite alternate; }
+  body.sound .pic.on { filter: brightness(calc(.7 + var(--level) * .7)); }
   @keyframes drift { from { transform: scale(1.04); } to { transform: scale(1.14); } }
+  #picC { mix-blend-mode: screen; transform: scale(1.2); }
+  body.themed.double #picC { opacity: .34; }
+  #glow { opacity: 0; mix-blend-mode: screen; transition: opacity .12s linear;
+    background: radial-gradient(90% 70% at 50% 45%, hsl(var(--nhue) 95% 55%) 0%, hsl(var(--nhue) 90% 30% / .6) 45%, transparent 80%); }
+  body.sound #glow { opacity: min(1, calc(var(--level) * 1.5)); }
   #scrim { opacity: 0; transition: opacity 1s ease;
-    background: linear-gradient(180deg, rgba(5,5,7,.55) 0%, rgba(5,5,7,.15) 35%, rgba(5,5,7,.35) 62%, rgba(5,5,7,.9) 100%); }
+    background: linear-gradient(180deg, rgba(5,5,7,.55) 0%, rgba(5,5,7,.12) 35%, rgba(5,5,7,.35) 62%, rgba(5,5,7,.9) 100%); }
   body.pics #scrim { opacity: 1; }
 
   header, main, footer { position: relative; }
-  header { padding: 14px 18px 0; display: flex; justify-content: space-between; align-items: baseline;
+  header { padding: 14px 18px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+  header .right { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
   #state::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
     margin-right: 8px; background: #555; vertical-align: 1px; }
   body.live #state::before { background: #ff4a3d; box-shadow: 0 0 12px #ff4a3d; animation: blink 1.4s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: .35; } }
+  .chip { appearance: none; border: 1px solid var(--line); background: rgba(5,5,7,.4); color: var(--dim); font: inherit;
+    font-size: 10px; letter-spacing: .16em; text-transform: uppercase; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+  .chip.on { color: #050507; background: var(--ink); border-color: var(--ink); }
 
   main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 10px 18px; text-align: center; }
-  #theme { font-weight: 700; line-height: .95; letter-spacing: -.02em; font-size: clamp(54px, 19vw, 190px);
-    text-transform: uppercase; word-break: break-word; opacity: 0; transform: scale(.9);
-    transition: opacity .5s ease, transform .5s ease; text-shadow: 0 2px 40px rgba(0,0,0,.7); }
+  #theme { font-weight: 700; line-height: .95; letter-spacing: -.02em; font-size: clamp(46px, 17vw, 180px);
+    text-transform: uppercase; overflow-wrap: anywhere; opacity: 0; transform: scale(.9); cursor: pointer;
+    transition: opacity .5s ease, transform .5s ease; text-shadow: 0 2px 40px rgba(0,0,0,.75); }
+  #theme.long { font-size: clamp(34px, 11.5vw, 130px); }
   body.themed #theme { opacity: 1; transform: scale(1); }
+  #depth { height: 10px; margin-top: 10px; display: flex; gap: 6px; justify-content: center; opacity: 0; transition: opacity .4s; }
+  body.themed #depth { opacity: .9; }
+  #depth i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+  #held { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); margin-top: 8px; min-height: 1.2em; }
   #cloud { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; align-items: baseline;
-    max-width: 900px; margin-top: 18px; min-height: 48px; text-shadow: 0 1px 12px rgba(0,0,0,.8); }
-  #cloud span { transition: font-size .35s ease, opacity .35s ease; white-space: nowrap; }
-  #cloud .l1 { font-size: 17px; opacity: .45; }
-  #cloud .l2 { font-size: 32px; opacity: .9; font-weight: 600; }
-  #cloud .l3 { font-size: 22px; opacity: .7; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
-  #heard { margin-top: 22px; min-height: 2.8em; max-width: 720px; font-size: 16px; line-height: 1.4; color: var(--dim);
-    text-shadow: 0 1px 10px rgba(0,0,0,.8); }
+    max-width: 900px; margin-top: 10px; min-height: 40px; text-shadow: 0 1px 12px rgba(0,0,0,.85); }
+  #cloud span { white-space: nowrap; animation: pop .45s ease; }
+  @keyframes pop { from { transform: scale(1.5); opacity: 1; } to { transform: scale(1); } }
+  #cloud .l1 { font-size: 17px; opacity: .5; }
+  #cloud .l2 { font-size: 30px; opacity: .92; font-weight: 600; }
+  #cloud .l3 { font-size: 21px; opacity: .72; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+  #cloud .sw { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .35em; vertical-align: -.02em; }
+  #tiles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: flex-end; margin-top: 14px; }
+  .tile { position: relative; width: 62px; height: 62px; border-radius: 12px; background-size: cover; background-position: center;
+    box-shadow: 0 6px 22px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.14); opacity: .88; cursor: pointer; overflow: hidden;
+    animation: rise .5s ease; transition: width .35s ease, height .35s ease, opacity .35s ease; }
+  .tile.l2 { width: 100px; height: 100px; opacity: 1; }
+  .tile b { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 4px 4px; font-size: 9px; font-weight: 500;
+    letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: linear-gradient(180deg, transparent, rgba(5,5,7,.85)); }
+  @keyframes rise { from { transform: translateY(14px) scale(.8); opacity: 0; } }
+  #heard { margin-top: 16px; min-height: 2.8em; max-width: 720px; font-size: 15px; line-height: 1.4; color: var(--dim);
+    text-shadow: 0 1px 10px rgba(0,0,0,.85); }
   #heard b { color: var(--ink); font-weight: 500; }
 
   #go { appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--ink);
     font: inherit; font-size: 18px; letter-spacing: .04em; padding: 18px 34px; border-radius: 999px; cursor: pointer; }
   #go:active { transform: scale(.97); }
-  #intro { max-width: 520px; margin: 0 auto 26px; font-size: 16px; line-height: 1.5; color: var(--dim); }
+  #intro { max-width: 540px; margin: 0 auto 22px; font-size: 15px; line-height: 1.5; color: var(--dim); }
   #intro strong { color: var(--ink); font-weight: 500; }
+  #intro em { font-style: normal; color: var(--ink); }
   body.live #intro { display: none; }
-  body.live #go { margin-top: 18px; font-size: 13px; padding: 10px 20px; color: var(--dim);
-    background: rgba(5,5,7,.45); }
+  body.live #go { margin-top: 14px; font-size: 13px; padding: 9px 20px; color: var(--dim); background: rgba(5,5,7,.45); }
 
   footer { padding: 0 18px 14px; }
   #credit { max-width: 560px; margin: 0 auto 8px; min-height: 1.3em; font-size: 10px; letter-spacing: .04em;
@@ -69,11 +97,14 @@
     text-transform: uppercase; color: var(--dim); }
   #report div b { display: block; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--ink);
     font-weight: 500; margin-top: 2px; }
-  #copy { display: none; margin: 12px auto 0; appearance: none; border: 0; background: none; color: var(--dim);
-    font: inherit; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; text-decoration: underline;
-    text-underline-offset: 4px; cursor: pointer; }
-  body.ran #copy { display: block; }
-  #note { text-align: center; font-size: 13px; color: #ffb4a8; min-height: 1.2em; margin-top: 8px; }
+  #tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  #copy { display: none; }
+  body.ran #copy { display: inline-block; }
+  #note { text-align: center; font-size: 13px; color: #ffb4a8; min-height: 1.2em; margin-top: 8px; white-space: pre-wrap; }
+
+  /* show mode: nothing but the room, for a projector or a friend */
+  body.show header, body.show footer, body.show #heard, body.show #go, body.show #intro, body.show #held { display: none; }
+  body.show #cloud .l1 { display: none; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -81,20 +112,30 @@
 <div id="room"></div>
 <div class="pic" id="picA"></div>
 <div class="pic" id="picB"></div>
+<div id="picC"></div>
+<div id="glow"></div>
 <div id="scrim"></div>
 
 <header>
-  <span>Audio Painter · listening test</span>
-  <span id="state">Idle</span>
+  <span>Audio Painter</span>
+  <span class="right">
+    <span id="state">Idle</span>
+    <button class="chip" id="showbtn" type="button">Show</button>
+  </span>
 </header>
 
 <main>
   <div id="theme" aria-live="polite"></div>
+  <div id="depth"></div>
+  <div id="held"></div>
   <div id="cloud"></div>
+  <div id="tiles"></div>
   <div id="heard"></div>
-  <p id="intro">Tap, allow the microphone, then just talk. Each word shows up the moment it is heard and its
-    pictures start loading quietly. Say it twice and a picture ghosts in.
-    <strong>Say it three times within a minute and it takes over the room.</strong></p>
+  <p id="intro">Tap, allow the microphone, then just talk. Every word gets a picture as fast as it can be found.
+    Colors paint the room the instant you say them. <strong>Say something three times within a minute and it takes
+    over. Keep saying it and it goes deeper.</strong> Say <em>hold that</em> to pin the room, <em>let it go</em> to
+    release it, <em>clear the room</em> to start fresh. Or tap <em>Play the band</em> below: the Event Horizon
+    recording runs through the same engine, and each note it hears picks the color of the light.</p>
   <button id="go" type="button">Tap to listen</button>
 </main>
 
@@ -102,14 +143,18 @@
   <div id="credit"></div>
   <div id="report">
     <div>Live words<b id="r-interim">not yet</b></div>
-    <div>First word lag<b id="r-lag">not yet</b></div>
+    <div>Word pace<b id="r-pace">not yet</b></div>
     <div>Picture lag<b id="r-piclag">not yet</b></div>
     <div>Words heard<b id="r-words">0</b></div>
     <div>Restarts<b id="r-restarts">0</b></div>
     <div>Errors<b id="r-errors">0</b></div>
   </div>
+  <div id="tools">
+    <button class="chip" id="bandbtn" type="button">Play the band</button>
+    <button class="chip" id="soundbtn" type="button">Mic sound layer</button>
+    <button class="chip" id="copy" type="button">Copy test report</button>
+  </div>
   <div id="note"></div>
-  <button id="copy" type="button">Copy test report</button>
 </footer>
 
 <script>
@@ -118,34 +163,98 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var WINDOW_MS = 60000;      // a word must repeat inside this window
   var THEME_AT = 3;           // mentions that make a theme
+  var DEEP_AT = 5;            // mentions that send a theme looking for more specific pictures
   var SLIDE_MS = 4500;        // how long each picture holds once a theme owns the room
-  var FETCH_GAP_MS = 1200;    // spacing between picture searches, to stay inside the free limits
-  var STOP = ('a an and are as at be been but by can could did do does for from had has have he her him his how i ' +
-    'if in into is it its just like me my no not of on or our out she so some than that the their them then there ' +
-    'these they this to too up us was we were what when where which who will with would you your yeah okay ok um uh ' +
-    'oh im ive id thats dont about all also am any because get got go going gonna know really very one say said ' +
-    'thing things think want well youre').split(' ');
-  var stop = {}; STOP.forEach(function (w) { stop[w] = 1; });
+  var MAX_ACTIVE = 3;         // picture searches running at once
+  var OV_GAP_MS = 600;        // spacing between Openverse searches, to stay inside its free limits
+  var RACE_MS = 900;          // if Openverse has not answered by now, Commons starts too and the first answer wins
+  var CACHE_KEY = 'audio-painter-pics-v1', CACHE_DAYS = 7, CACHE_MAX = 400;
+
+  var STOP = {};
+  ('a able about above actually after again ah all almost already also although always am an and another any anybody ' +
+   'anymore anyone anything anyway are arent around as ask asked at away back basically be became because become been ' +
+   'before being below between bit both but by bye came can cant cause come comes coming could couldnt day did didnt ' +
+   'do does doesnt doing done dont down during each either else end enough even ever every everybody everyone ' +
+   'everything exactly feel feels felt few find first for from get gets getting give given go goes going gone gonna ' +
+   'good got gotta great guess had hadnt happen happened has hasnt have havent having he hear heard hello her here ' +
+   'heres hers hey hi him his hmm how however huh i id if ill im in into is isnt it its ive just keep kind kinda ' +
+   'know last later least let lets like little look looked looking looks lot lots made make makes making many may ' +
+   'maybe me mean means might mine more most much must my myself need needs never new next nice no none nor not ' +
+   'nothing now of off oh ok okay on once one only onto or other others our out over own part people please pretty ' +
+   'probably put quite rather really right said same saw say saying says see seem seems seen she should shouldnt ' +
+   'show since so some somebody somehow someone something sometimes sort start started still stuff such sure take ' +
+   'talk talked talking tell than thank thanks that thats the their them then there theres these they theyre thing ' +
+   'things think thinking this those though thought through time times to today together told too took toward try ' +
+   'trying two uh um under until up upon us use used using very wait want wanted wants was wasnt way we well went ' +
+   'were werent weve what whatever whats when where whether which while who whole whom whose why will with within ' +
+   'without wonder wont word words would wouldnt wow yeah year years yep yes yet you youd youll your youre yours ' +
+   'youve test testing').split(' ').forEach(function (w) { STOP[w] = 1; });
+
+  var COLORS = { red: '#e3212b', blue: '#1f5bff', green: '#1fae4d', yellow: '#ffd21f', orange: '#ff7a1a',
+    purple: '#7a2fe0', violet: '#8a3ff0', pink: '#ff5fa8', turquoise: '#19c9c0', teal: '#0f9d9a', gold: '#e2a91c',
+    golden: '#e2a91c', silver: '#b9c0c8', black: '#000000', white: '#f4f1ea', crimson: '#c8102e', scarlet: '#ff2400',
+    magenta: '#e0189c', cyan: '#12c8ee', indigo: '#3b2bb8', lavender: '#b497f0', amber: '#ffb000', emerald: '#10a567',
+    maroon: '#7a1027', navy: '#12256b', brown: '#7b4a22', gray: '#8a8f98', grey: '#8a8f98', beige: '#d9c7a3',
+    burgundy: '#7d1535', fuchsia: '#f01ac8', aqua: '#1fd6d0' };
+  var COMMANDS = { clear: /clear the room/g, hold: /hold that/g, release: /let it go/g };
+  var CMD_STRIP = /clear the room|hold that|let it go/gi;
 
   var $ = function (id) { return document.getElementById(id); };
-  var body = document.body;
+  var body = document.body, root = document.documentElement;
   var rec = null, wanted = false;
-  var committed = [];          // {w, t} from finished sessions
-  var session = [];            // {w, t} for the session in flight
-  var stats = { sessions: 0, restarts: 0, errors: [], interim: false, finals: 0, lags: [], themes: [], words: 0,
-                picLags: [], picWords: 0, picMisses: 0, picSources: {} };
-  var speechT0 = null, lastTheme = '', lastErrorStop = false;
+  var committed = [];          // {w, t, adj} from finished sessions
+  var session = [];            // {w, t, adj} for the session in flight
+  var clearedAt = 0, held = '', cmdSeen = { clear: 0, hold: 0, release: 0 };
+  var stats = { sessions: 0, restarts: 0, errors: [], interim: false, finals: 0, gaps: [], themes: [], phrases: [],
+                words: 0, picLags: [], picWords: 0, picMisses: 0, picSources: {}, cacheHits: 0, deepened: 0,
+                commands: { clear: 0, hold: 0, release: 0 } };
+  var lastResultAt = 0, lastTheme = '', lastHint = '', lastErrorStop = false, sig = '';
 
-  function tokens(text) {
-    return (text || '').toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9À-ɏ]+/)
-      .filter(function (w) { return w.length > 2 && !stop[w]; });
-  }
-  function hue(word) { var h = 0; for (var i = 0; i < word.length; i++) h = (h * 31 + word.charCodeAt(i)) % 360; return h; }
   function median(a) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
+  function hueOf(word) { var h = 0; for (var i = 0; i < word.length; i++) h = (h * 31 + word.charCodeAt(i)) % 360; return h; }
 
-  /* ---------- pictures: search on first mention, so they are ready by the third ---------- */
-  var pics = {};               // word -> { state: queued|loading|ready|none, items: [{src, credit}], t0 }
-  var urgentQ = [], normalQ = [], pumping = false, openverseCoolUntil = 0;
+  /* ---------- words into units: single words, and names like Bob Marley kept whole ---------- */
+  function units(text) {
+    var toks = (text || '').replace(CMD_STRIP, ' . ').match(/[A-Za-z0-9À-ɏ'’]+|[.!?,;:]/g) || [];
+    var W = [], brk = false;
+    toks.forEach(function (t) {
+      if (/^[.!?,;:]$/.test(t)) { brk = true; return; }
+      var s = t.replace(/['’]/g, '');
+      if (!s) return;
+      W.push({ low: s.toLowerCase(), cap: /^[A-ZÀ-Þ]/.test(s), brk: brk });
+      brk = false;
+    });
+    var out = [], lastIdx = -10, i = 0;
+    while (i < W.length) {
+      var w = W[i];
+      if (w.cap && !STOP[w.low] && w.low.length > 1) {          // a run of capitalized words is one name
+        var j = i + 1, seen = {}; seen[w.low] = 1;
+        while (j < W.length && j - i < 3 && W[j].cap && !W[j].brk && !STOP[W[j].low] && !seen[W[j].low]) { seen[W[j].low] = 1; j++; }
+        if (j - i >= 2) {
+          out.push({ w: W.slice(i, j).map(function (x) { return x.low; }).join(' '), adj: !w.brk && lastIdx === i - 1 });
+          lastIdx = j - 1; i = j; continue;
+        }
+      }
+      if (!STOP[w.low] && w.low.length > 2) { out.push({ w: w.low, adj: !w.brk && lastIdx === i - 1 }); lastIdx = i; }
+      i++;
+    }
+    return out;
+  }
+
+  /* ---------- pictures: searched on the first mention, cached on the phone for next time ---------- */
+  var pics = {};               // unit -> { state, items: [{src, alt, credit}], t0, deep }
+  var urgentQ = [], normalQ = [], active = 0, ovBusy = false, ovLast = 0, ovCoolUntil = 0;
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (e) { store = {}; }
+  function saveStore(word, items) {
+    store[word] = { ts: Date.now(), i: items };
+    var keys = Object.keys(store);
+    if (keys.length > CACHE_MAX) {
+      keys.sort(function (a, b) { return store[a].ts - store[b].ts; }).slice(0, keys.length - CACHE_MAX)
+        .forEach(function (k) { delete store[k]; });
+    }
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(store)); } catch (e) {}
+  }
 
   function wantPictures(word, urgent) {
     var p = pics[word];
@@ -157,45 +266,71 @@
       }
       return;
     }
-    pics[word] = { state: 'queued', items: [], t0: Date.now() };
+    p = pics[word] = { state: 'queued', items: [], t0: Date.now(), deep: false };
+    var c = store[word];
+    if (c && c.i && c.i.length && Date.now() - c.ts < CACHE_DAYS * 864e5) {   // seen before: no search needed
+      p.state = 'loading'; stats.cacheHits++; preload(word, c.i); return;
+    }
     if (urgent) urgentQ.push(word); else normalQ.push(word);
-    if (normalQ.length > 8) pics[normalQ.shift()].state = 'skipped';        // old passing words fall away
+    if (normalQ.length > 10) pics[normalQ.shift()].state = 'skipped';       // old passing words fall away
     pump();
   }
   function pump() {
-    if (pumping || !(urgentQ.length || normalQ.length)) return;
-    pumping = true;
-    var word = urgentQ.length ? urgentQ.shift() : normalQ.pop(), p = pics[word];   // repeats first, then the newest word
-    p.state = 'loading';
+    while (active < MAX_ACTIVE && (urgentQ.length || normalQ.length)) {
+      run(urgentQ.length ? urgentQ.shift() : normalQ.pop());                // repeats first, then the newest word
+    }
+  }
+  function run(word) {
+    var p = pics[word]; p.state = 'loading'; active++;
     search(word).then(function (found) {
       if (!found.length) { p.state = 'none'; stats.picMisses++; return; }
-      found.slice(0, 5).forEach(function (it) {
-        var img = new Image();
-        img.onload = function () {
-          p.items.push(it);
-          if (p.state !== 'ready') { p.state = 'ready'; stats.picWords++; stats.picLags.push(Date.now() - p.t0); }
-          render();
-        };
-        img.onerror = function () { if (it.alt && it.src !== it.alt) { it.src = it.alt; img.src = it.alt; } };
-        img.src = it.src;
-      });
+      found = found.slice(0, 6); saveStore(word, found); preload(word, found);
     }).catch(function () { p.state = 'none'; stats.picMisses++; })
-      .then(function () { setTimeout(function () { pumping = false; pump(); }, FETCH_GAP_MS); });
+      .then(function () { active--; pump(); render(); });
   }
-  function search(word) {
-    var useOpenverse = Date.now() > openverseCoolUntil;
-    var first = useOpenverse ? openverse(word) : Promise.reject(new Error('cooling'));
-    return first.catch(function () {
-      if (useOpenverse) openverseCoolUntil = Date.now() + 60000;   // back off for a minute, lean on Commons
-      return commons(word);
+  function preload(word, list) {
+    var p = pics[word];
+    list.forEach(function (it) {
+      var item = { src: it.src, alt: it.alt, credit: it.credit }, img = new Image();
+      img.onload = function () {
+        p.items.push(item);
+        if (p.state !== 'ready') { p.state = 'ready'; stats.picWords++; stats.picLags.push(Date.now() - p.t0); }
+        render();
+      };
+      img.onerror = function () { if (item.alt && item.src !== item.alt) { item.src = item.alt; img.src = item.alt; } };
+      img.src = item.src;
     });
   }
+  function search(word) {
+    var now = Date.now();
+    if (now < ovCoolUntil || ovBusy || now - ovLast < OV_GAP_MS) {
+      return commons(word).then(function (l) { if (l.length) credit('Commons'); return l; }, function () { return []; });
+    }
+    ovBusy = true; ovLast = now;
+    return new Promise(function (resolve) {
+      var settled = false, cmStarted = false, ovDone = false, cmDone = false, timer;
+      function win(list, name) { if (!settled) { settled = true; clearTimeout(timer); credit(name); resolve(list); } }
+      function giveUp() { if (!settled && ovDone && cmDone) { settled = true; resolve([]); } }
+      function startCommons() {
+        if (cmStarted || settled) return; cmStarted = true;
+        commons(word).then(function (l) { cmDone = true; if (l.length) win(l, 'Commons'); else giveUp(); },
+                           function () { cmDone = true; giveUp(); });
+      }
+      timer = setTimeout(startCommons, RACE_MS);
+      openverse(word).then(function (l) { ovBusy = false; ovDone = true; win(l, 'Openverse'); }, function (err) {
+        ovBusy = false; ovDone = true;
+        if (err && err.status === 429) ovCoolUntil = Date.now() + 60000;     // asked to slow down: lean on Commons a while
+        startCommons(); giveUp();
+      });
+    });
+  }
+  function credit(name) { stats.picSources[name] = (stats.picSources[name] || 0) + 1; }
   function getJSON(url) {
     var ctl = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
     return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) {
       clearTimeout(timer);
-      if (!r.ok) throw new Error('http ' + r.status);
+      if (!r.ok) { var e = new Error('http ' + r.status); e.status = r.status; throw e; }
       return r.json();
     });
   }
@@ -207,28 +342,31 @@
           credit: (r.title || 'Untitled') + (r.creator ? ', ' + r.creator : '') + (r.license ? ', CC ' + String(r.license).toUpperCase() : '') };
       });
       if (!out.length) throw new Error('empty');
-      stats.picSources.Openverse = (stats.picSources.Openverse || 0) + 1;
       return out;
     });
   }
-  // Wikimedia Commons: the fallback when Openverse is busy or empty
+  // Wikimedia Commons: the second source, used when Openverse is slow, busy or empty
   function commons(word) {
     var url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6' +
       '&gsrlimit=8&prop=imageinfo&iiprop=url%7Cmime&iiurlwidth=960&gsrsearch=' + encodeURIComponent(word + ' filetype:bitmap');
     return getJSON(url).then(function (j) {
       var pages = (j.query && j.query.pages) || {};
-      var out = Object.keys(pages).map(function (k) { return pages[k]; })
+      return Object.keys(pages).map(function (k) { return pages[k]; })
         .sort(function (a, b) { return (a.index || 0) - (b.index || 0); })
         .filter(function (pg) { return pg.imageinfo && pg.imageinfo[0] && /jpeg|png/.test(pg.imageinfo[0].mime || ''); })
         .map(function (pg) {
           return { src: pg.imageinfo[0].thumburl || pg.imageinfo[0].url, alt: pg.imageinfo[0].url,
             credit: String(pg.title || '').replace(/^File:/, '').replace(/\.[a-z]+$/i, '') + ', Wikimedia Commons' };
         });
-      if (out.length) stats.picSources.Commons = (stats.picSources.Commons || 0) + 1;
-      return out;
     });
   }
+  function deepen(theme, shade) {      // keep saying it and the room looks for the more specific picture
+    var p = pics[theme];
+    p.deep = true; stats.deepened++;
+    search(theme + ' ' + shade).then(function (found) { if (found.length) preload(theme, found.slice(0, 4)); });
+  }
 
+  function bg(el, src) { el.style.backgroundImage = 'url("' + String(src).replace(/"/g, '%22') + '")'; }
   var shown = { word: '', index: -1, since: 0, layer: 0 };
   function showPictures(word) {
     var p = word && pics[word], has = p && p.items.length;
@@ -243,96 +381,158 @@
     shown.word = word; shown.since = now; shown.layer = 1 - shown.layer;
     var item = p.items[shown.index];
     var front = $(shown.layer ? 'picB' : 'picA'), back = $(shown.layer ? 'picA' : 'picB');
-    front.style.backgroundImage = 'url("' + item.src.replace(/"/g, '%22') + '")';
-    front.classList.add('on'); back.classList.remove('on');
+    bg(front, item.src); front.classList.add('on'); back.classList.remove('on');
     $('credit').textContent = item.credit;
     body.classList.add('pics');
   }
 
-  /* ---------- the ladder: heard once, twice, three times ---------- */
+  /* ---------- the ladder: heard once, twice, three times, then deeper ---------- */
   function render() {
-    var now = Date.now(), counts = {}, last = {};
+    var now = Date.now(), all = [], prevKept = false;
     committed = committed.filter(function (e) { return now - e.t < WINDOW_MS; });
     committed.concat(session).forEach(function (e) {
-      if (now - e.t >= WINDOW_MS) return;
+      var ok = now - e.t < WINDOW_MS && e.t > clearedAt;
+      if (ok) all.push({ w: e.w, t: e.t, adj: e.adj && prevKept });
+      prevKept = ok;
+    });
+    // two words said side by side more than once become one phrase: turquoise fish, rainy night
+    var pair = {}, i;
+    for (i = 1; i < all.length; i++) {
+      if (all[i].adj && all[i].w !== all[i - 1].w && all[i].w.indexOf(' ') < 0 && all[i - 1].w.indexOf(' ') < 0) {
+        var key = all[i - 1].w + ' ' + all[i].w; pair[key] = (pair[key] || 0) + 1;
+      }
+    }
+    var merged = [];
+    for (i = 0; i < all.length; i++) {
+      var nx = all[i + 1], k2 = nx && nx.adj ? all[i].w + ' ' + nx.w : '';
+      if (k2 && pair[k2] >= 2) { merged.push({ w: k2, t: nx.t }); i++; } else merged.push(all[i]);
+    }
+    var counts = {}, last = {};
+    merged.forEach(function (e) {
       counts[e.w] = (counts[e.w] || 0) + 1;
       if (!last[e.w] || e.t > last[e.w]) last[e.w] = e.t;
+      if (e.w.indexOf(' ') > 0 && stats.phrases.indexOf(e.w) < 0) stats.phrases.push(e.w);
     });
     var words = Object.keys(counts).sort(function (a, b) { return last[b] - last[a]; });
-    words.forEach(function (w) { wantPictures(w, counts[w] >= 2); });
+    words.forEach(function (w) { if (!COLORS[w]) wantPictures(w, counts[w] >= 2); });
 
-    // the theme is the most recently spoken word that has reached three mentions
-    var theme = '', hint = '';
-    for (var i = 0; i < words.length; i++) { if (counts[words[i]] >= THEME_AT) { theme = words[i]; break; } }
-    if (!theme) {
-      for (var k = 0; k < words.length; k++) {
-        if (counts[words[k]] === 2 && pics[words[k]] && pics[words[k]].items.length) { hint = words[k]; break; }
-      }
+    // the theme: whatever is held, else the most recently spoken thing that reached three mentions
+    var theme = held, hint = '', shade = '', tint = '';
+    if (!theme) { for (i = 0; i < words.length; i++) { if (counts[words[i]] >= THEME_AT) { theme = words[i]; break; } } }
+    for (i = 0; i < words.length; i++) {
+      var w = words[i], ready = pics[w] && pics[w].items.length;
+      if (!tint && COLORS[w] && now - last[w] < 12000) tint = w;
+      if (w === theme || counts[w] < 2 || !ready) continue;
+      if (!hint) hint = w;
+      if (!shade) shade = w;
     }
-    if (theme) {
-      if (theme !== lastTheme) {
-        document.documentElement.style.setProperty('--hue', hue(theme));
-        $('theme').textContent = theme;
-        if (stats.themes.indexOf(theme) < 0) stats.themes.push(theme);
-      }
-      body.classList.add('themed');
-    } else {
-      body.classList.remove('themed');
+    if (theme) hint = '';
+
+    if (theme && COLORS[theme]) setRoom(COLORS[theme], 'color-mix(in srgb, ' + COLORS[theme] + ' 38%, #050507)');
+    else if (theme) { var h = hueOf(theme); setRoom('hsl(' + h + ' 85% 46%)', 'hsl(' + ((h + 40) % 360) + ' 80% 18%)'); }
+    else if (tint) setRoom(COLORS[tint], 'color-mix(in srgb, ' + COLORS[tint] + ' 38%, #050507)');
+    if (theme && theme !== lastTheme) {
+      $('theme').textContent = theme; $('theme').classList.toggle('long', theme.length > 9);
+      if (stats.themes.indexOf(theme) < 0) stats.themes.push(theme);
     }
+    body.classList.toggle('themed', !!theme);
+    body.classList.toggle('tint', !theme && !!tint);
     body.classList.toggle('hint', !theme && !!hint);
-    lastTheme = theme;
+    lastTheme = theme; lastHint = hint;
     showPictures(theme || hint);
 
-    var cloud = $('cloud'); cloud.textContent = '';
-    words.slice(0, 24).forEach(function (w) {
-      if (w === theme) return;
-      var s = document.createElement('span');
-      s.className = counts[w] >= THEME_AT ? 'l3' : counts[w] === 2 ? 'l2' : 'l1';
-      s.textContent = w;
-      cloud.appendChild(s);
-    });
+    // double exposure: the runner up ghosts over the theme, so rainy shades Paris
+    var dbl = theme && shade && pics[theme] && pics[theme].items.length;
+    if (dbl) bg($('picC'), pics[shade].items[0].src);
+    body.classList.toggle('double', !!dbl);
+    if (theme && !COLORS[theme] && pics[theme] && !pics[theme].deep && (counts[theme] || 0) >= DEEP_AT) {
+      var other = shade || words.filter(function (x) { return x !== theme && !COLORS[x] && counts[x] >= 2; })[0];
+      if (other) deepen(theme, other);
+    }
+
+    // rebuild the words and picture tiles only when something changed
+    var tileWords = words.filter(function (x) { return x !== theme && pics[x] && pics[x].items.length; }).slice(0, 5);
+    var next = [theme, held, counts[theme] || 0, words.slice(0, 24).map(function (x) { return x + counts[x]; }).join(','),
+                tileWords.join(',')].join('|');
+    if (next !== sig) {
+      sig = next;
+      var depth = $('depth'); depth.textContent = '';
+      for (i = 0; i < Math.min(8, Math.max(0, (counts[theme] || 0) - 2)); i++) depth.appendChild(document.createElement('i'));
+      $('held').textContent = held ? 'Held. Say let it go, or tap the word' : '';
+      var cloud = $('cloud'); cloud.textContent = '';
+      words.slice(0, 24).forEach(function (x) {
+        if (x === theme || tileWords.indexOf(x) >= 0) return;
+        var s = document.createElement('span');
+        s.className = counts[x] >= THEME_AT ? 'l3' : counts[x] === 2 ? 'l2' : 'l1';
+        if (COLORS[x]) { var sw = document.createElement('i'); sw.className = 'sw'; sw.style.background = COLORS[x]; s.appendChild(sw); }
+        s.appendChild(document.createTextNode(x));
+        cloud.appendChild(s);
+      });
+      var tiles = $('tiles'); tiles.textContent = '';
+      tileWords.forEach(function (x) {
+        var t = document.createElement('div'), lab = document.createElement('b');
+        t.className = 'tile' + (counts[x] >= 2 ? ' l2' : ''); bg(t, pics[x].items[0].src);
+        lab.textContent = x; t.appendChild(lab);
+        t.addEventListener('click', function (ev) { ev.stopPropagation(); held = x; render(); });   // tap a picture to pin it
+        tiles.appendChild(t);
+      });
+    }
 
     $('r-interim').textContent = stats.interim ? 'yes' : (stats.finals ? 'sentences only' : 'not yet');
-    var m = median(stats.lags), pm = median(stats.picLags);
-    $('r-lag').textContent = m == null ? 'not yet' : (m / 1000).toFixed(2) + ' s';
+    var g = median(stats.gaps), pm = median(stats.picLags);
+    $('r-pace').textContent = g == null ? 'not yet' : (g / 1000).toFixed(2) + ' s';
     $('r-piclag').textContent = pm == null ? (stats.picMisses ? 'none found' : 'not yet') : (pm / 1000).toFixed(2) + ' s';
     $('r-restarts').textContent = stats.restarts;
     $('r-words').textContent = stats.words + session.length;
     $('r-errors').textContent = stats.errors.length;
   }
+  function setRoom(c1, c2) { root.style.setProperty('--c1', c1); root.style.setProperty('--c2', c2); }
 
   function onResult(ev) {
     var now = Date.now(), fin = '', inter = '';
-    if (speechT0 != null) { stats.lags.push(now - speechT0); speechT0 = null; }
+    if (lastResultAt && now - lastResultAt < 3000) stats.gaps.push(now - lastResultAt);   // how often new words arrive
+    lastResultAt = now;
     for (var i = 0; i < ev.results.length; i++) {
       var r = ev.results[i];
       if (r.isFinal) { fin += r[0].transcript + ' '; } else { inter += r[0].transcript + ' '; stats.interim = true; }
     }
     if (ev.results.length && ev.results[ev.results.length - 1].isFinal) stats.finals++;
-    // keep the time each word was first heard, so revisions do not reset the clock
-    var toks = tokens(fin + inter), next = [];
-    for (var j = 0; j < toks.length; j++) {
-      next.push({ w: toks[j], t: (session[j] && session[j].w === toks[j]) ? session[j].t : now });
+
+    // spoken commands, for hands free control
+    var said = (fin + inter).toLowerCase();
+    Object.keys(COMMANDS).forEach(function (name) {
+      var n = (said.match(COMMANDS[name]) || []).length;
+      if (n > cmdSeen[name]) {
+        cmdSeen[name] = n; stats.commands[name]++;
+        if (name === 'clear') { clearedAt = now; committed = []; held = ''; }
+        if (name === 'hold') held = lastTheme || lastHint || held;
+        if (name === 'release') held = '';
+      }
+    });
+
+    // keep the time each unit was first heard, so revisions do not reset the clock
+    var us = units(fin + inter), next = [];
+    for (var j = 0; j < us.length; j++) {
+      next.push({ w: us[j].w, adj: us[j].adj, t: (session[j] && session[j].w === us[j].w) ? session[j].t : now });
     }
     session = next;
     $('heard').textContent = '';
-    var b = document.createElement('b'); b.textContent = fin.slice(-160);
+    var b = document.createElement('b'); b.textContent = fin.slice(-140);
     $('heard').appendChild(b);
-    $('heard').appendChild(document.createTextNode(inter.slice(-160)));
+    $('heard').appendChild(document.createTextNode(inter.slice(-140)));
     render();
   }
 
   function closeSession() {
     stats.words += session.length;
     committed = committed.concat(session);
-    session = [];
+    session = []; cmdSeen = { clear: 0, hold: 0, release: 0 }; lastResultAt = 0;
   }
 
   function start() {
     rec = new SR();
     rec.continuous = true; rec.interimResults = true; rec.lang = 'en-US'; rec.maxAlternatives = 1;
-    rec.onstart = function () { stats.sessions++; body.classList.add('live', 'ran'); $('state').textContent = 'Listening'; $('note').textContent = ''; };
-    rec.onspeechstart = function () { speechT0 = Date.now(); };
+    rec.onstart = function () { stats.sessions++; body.classList.add('live', 'ran'); setState(); $('note').textContent = ''; };
     rec.onresult = onResult;
     rec.onerror = function (e) {
       var code = e.error || 'unknown';
@@ -358,12 +558,114 @@
     };
     rec.start();
   }
-
   function stopAll() {
-    wanted = false; body.classList.remove('live'); $('state').textContent = 'Idle'; $('go').textContent = 'Tap to listen';
+    wanted = false; body.classList.remove('live'); setState(); $('go').textContent = 'Tap to listen';
     try { if (rec) rec.stop(); } catch (e) {}
   }
+  function setState() {
+    var s = body.classList.contains('live') ? 'Listening' : 'Idle';
+    if (sound.on && sound.note && Date.now() - sound.noteAt < 1500) s += ' · ' + sound.note;
+    if ($('state').textContent !== s) $('state').textContent = s;
+  }
 
+  /* ---------- sound layer: loudness drives the light, the note picks its color (E red, A blue) ---------- */
+  var NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  var NOTE_HUE = [280, 300, 130, 160, 0, 22, 40, 55, 180, 225, 250, 320];
+  var sound = { on: false, source: '', ctx: null, an: null, buf: null, stream: null, audio: null, timer: 0, level: 0,
+                note: '', noteAt: 0, notes: {}, used: {}, err: '' };
+
+  function detectPitch(x, sr) {          // autocorrelation on a half rate copy, good from low bass E up past the voice
+    var n = x.length >> 1, y = new Float32Array(n), i, lag;
+    for (i = 0; i < n; i++) y[i] = (x[2 * i] + x[2 * i + 1]) / 2;
+    var sr2 = sr / 2, minLag = Math.floor(sr2 / 500), maxLag = Math.min(Math.ceil(sr2 / 35), (n >> 1) - 1), W = n - maxLag;
+    var r0 = 0; for (i = 0; i < W; i++) r0 += y[i] * y[i];
+    if (r0 < 1e-7) return 0;
+    var rs = new Float32Array(maxLag + 2);
+    for (lag = minLag; lag <= maxLag + 1; lag++) {
+      var s = 0; for (i = 0; i < W - 1; i++) s += y[i] * y[i + lag];
+      rs[lag] = s / r0;
+    }
+    lag = minLag;
+    while (lag < maxLag && rs[lag] > rs[lag + 1]) lag++;           // walk down the first slope
+    var best = 0, bestV = 0, from = lag;
+    for (; lag <= maxLag; lag++) if (rs[lag] > bestV) { bestV = rs[lag]; best = lag; }
+    if (bestV < 0.5) return 0;
+    for (lag = from + 1; lag < maxLag; lag++) {                     // the first strong peak avoids octave slips
+      if (rs[lag] >= 0.9 * bestV && rs[lag] >= rs[lag - 1] && rs[lag] >= rs[lag + 1]) { best = lag; break; }
+    }
+    var a = rs[best - 1], b = rs[best], c = rs[best + 1], d = a - 2 * b + c;
+    var shift = d ? 0.5 * (a - c) / d : 0;
+    return sr2 / (best + shift);
+  }
+  function tick() {
+    var x = sound.buf; sound.an.getFloatTimeDomainData(x);
+    var sum = 0; for (var i = 0; i < x.length; i++) sum += x[i] * x[i];
+    var rms = Math.sqrt(sum / x.length);
+    var target = Math.pow(Math.max(0, Math.min(1, (rms - 0.004) / 0.07)), 0.55);
+    sound.level += (target - sound.level) * (target > sound.level ? 0.6 : 0.2);     // quick up, slow down
+    root.style.setProperty('--level', sound.level.toFixed(3));
+    if (rms > 0.01) {
+      var f = detectPitch(x, sound.ctx.sampleRate);
+      if (f) {
+        var pc = ((Math.round(69 + 12 * Math.log(f / 440) / Math.LN2) % 12) + 12) % 12;
+        sound.note = NOTES[pc]; sound.noteAt = Date.now(); sound.notes[sound.note] = (sound.notes[sound.note] || 0) + 1;
+        root.style.setProperty('--nhue', NOTE_HUE[pc]);
+      }
+    }
+    setState();
+  }
+  function soundOff() {
+    clearInterval(sound.timer); sound.on = false; sound.source = ''; body.classList.remove('sound');
+    try { if (sound.stream) sound.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { if (sound.audio) { sound.audio.pause(); sound.audio.removeAttribute('src'); sound.audio.load(); } } catch (e) {}
+    try { if (sound.ctx) sound.ctx.close(); } catch (e) {}
+    sound.ctx = sound.stream = sound.audio = null;
+    $('soundbtn').classList.remove('on'); $('bandbtn').classList.remove('on'); $('bandbtn').textContent = 'Play the band';
+    root.style.setProperty('--level', 0); setState();
+  }
+  function soundOn(source, node, btn) {     // one engine, two inputs: the microphone or the band recording
+    sound.an = sound.ctx.createAnalyser(); sound.an.fftSize = 4096; sound.an.smoothingTimeConstant = 0;
+    node.connect(sound.an);
+    sound.buf = new Float32Array(sound.an.fftSize);
+    sound.on = true; sound.source = source; sound.err = ''; sound.used[source] = 1;
+    body.classList.add('sound'); btn.classList.add('on');
+    sound.timer = setInterval(tick, 70);
+  }
+  function newContext() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { sound.err = 'unsupported'; $('note').textContent = 'The sound layer is not available in this browser.'; return false; }
+    if (sound.on || sound.ctx) soundOff();
+    sound.ctx = new AC();                                       // made inside the tap, as iPhone requires
+    try { sound.ctx.resume(); } catch (e) {}
+    return true;
+  }
+  $('soundbtn').addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    if (sound.source === 'mic') { soundOff(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { sound.err = 'unsupported'; $('note').textContent = 'The sound layer is not available in this browser.'; return; }
+    if (!newContext()) return;
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+      .then(function (stream) { sound.stream = stream; soundOn('mic', sound.ctx.createMediaStreamSource(stream), $('soundbtn')); })
+      .catch(function (e) { sound.err = (e && e.name) || 'failed'; $('note').textContent = 'The sound layer could not open the microphone.'; soundOff(); });
+  });
+  $('bandbtn').addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    if (sound.source === 'band') { soundOff(); return; }
+    if (!newContext()) return;
+    var a = sound.audio = new Audio('event-horizon.mp3');
+    a.preload = 'auto'; a.setAttribute('playsinline', '');
+    try {
+      var node = sound.ctx.createMediaElementSource(a);
+      node.connect(sound.ctx.destination);                      // you hear it, and the engine hears it
+      soundOn('band', node, $('bandbtn'));
+      $('bandbtn').textContent = 'Stop the band';
+      a.addEventListener('ended', soundOff);
+      a.addEventListener('error', function () { sound.err = 'recording did not load'; $('note').textContent = 'The Event Horizon recording did not load.'; soundOff(); });
+      var pl = a.play(); if (pl && pl.catch) pl.catch(function (e) { sound.err = (e && e.name) || 'play failed'; $('note').textContent = 'The recording could not start. Tap again.'; soundOff(); });
+    } catch (e) { sound.err = (e && e.name) || 'failed'; soundOff(); }
+  });
+
+  /* ---------- controls ---------- */
   $('go').addEventListener('click', function () {
     if (!SR) return;
     if (wanted) { stopAll(); return; }
@@ -371,22 +673,33 @@
     try { start(); } catch (e) { stats.errors.push('start'); $('note').textContent = 'Could not start listening.'; stopAll(); }
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
   });
+  $('theme').addEventListener('click', function (ev) { if (body.classList.contains('show')) return; ev.stopPropagation(); held = held ? '' : lastTheme; render(); });
+  $('showbtn').addEventListener('click', function (ev) { ev.stopPropagation(); body.classList.add('show'); });
+  document.addEventListener('click', function (ev) {                 // in show mode, a tap anywhere brings the controls back
+    if (body.classList.contains('show') && ev.target.id !== 'showbtn') body.classList.remove('show');
+  });
 
   $('copy').addEventListener('click', function () {
-    var m = median(stats.lags), pm = median(stats.picLags);
+    var g = median(stats.gaps), pm = median(stats.picLags);
     var src = Object.keys(stats.picSources).map(function (k) { return k + ' ' + stats.picSources[k]; }).join(', ');
+    var notes = Object.keys(sound.notes).sort(function (a, b) { return sound.notes[b] - sound.notes[a]; })
+      .slice(0, 6).map(function (k) { return k + ' ' + sound.notes[k]; }).join(', ');
     var text = [
-      'Audio Painter listening test',
+      'Audio Painter listening test, version 2',
       'Browser: ' + navigator.userAgent,
       'Live listening available: ' + (SR ? 'yes' : 'no'),
       'Word by word results: ' + (stats.interim ? 'yes' : 'no'),
       'Finished phrases: ' + stats.finals,
-      'First word lag, median: ' + (m == null ? 'none measured' : (m / 1000).toFixed(2) + ' s') + ' over ' + stats.lags.length + ' samples',
+      'Word pace, median gap between updates: ' + (g == null ? 'none measured' : (g / 1000).toFixed(2) + ' s') + ' over ' + stats.gaps.length + ' updates',
       'Picture lag, median: ' + (pm == null ? 'none measured' : (pm / 1000).toFixed(2) + ' s') + ' over ' + stats.picLags.length + ' words',
-      'Words with pictures: ' + stats.picWords + ', words with none: ' + stats.picMisses + ', sources: ' + (src || 'none'),
+      'Words with pictures: ' + stats.picWords + ', with none: ' + stats.picMisses + ', from memory: ' + stats.cacheHits + ', sources: ' + (src || 'none'),
       'Sessions: ' + stats.sessions + ', restarts: ' + stats.restarts,
       'Words heard: ' + (stats.words + session.length),
       'Themes made: ' + (stats.themes.join(', ') || 'none'),
+      'Phrases kept whole: ' + (stats.phrases.join(', ') || 'none'),
+      'Went deeper: ' + stats.deepened + ' times',
+      'Spoken commands: clear ' + stats.commands.clear + ', hold ' + stats.commands.hold + ', let go ' + stats.commands.release,
+      'Sound layer used: ' + (Object.keys(sound.used).join(', ') || 'no') + (sound.err ? ', problem: ' + sound.err : '') + (notes ? ', notes heard: ' + notes : ''),
       'Errors: ' + (stats.errors.join(', ') || 'none')
     ].join('\n');
     var done = function () { $('copy').textContent = 'Copied'; setTimeout(function () { $('copy').textContent = 'Copy test report'; }, 1500); };
@@ -399,7 +712,7 @@
     $('note').textContent = 'This browser has no live listening. On iPhone open this page in Safari. On the laptop use Chrome.';
   }
   setInterval(render, 1000);   // fades old words out of the one minute window and turns the slideshow
-  window.__audioPainterTest = { stats: stats, tokens: tokens, pics: pics };
+  window.__audioPainterTest = { stats: stats, units: units, pics: pics, sound: sound, detectPitch: detectPitch };
 })();
 </script>
 </body>
