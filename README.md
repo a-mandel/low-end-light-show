@@ -16,6 +16,16 @@ desertdutchman, Brilliant Desert Sunrise. U.S. Fish and Wildlife Service Southwe
 Concrete set photos (CC BY 2.0 unless noted), via Flickr and Openverse:
 Steven Penton, Brutalist Architecture. Reed0, brutalist library. JOHN K THORNE, brutalist architecture Ashford Kent (CC0). seierseier, Harry Seidler facade. Gene Hunt, Barbican Estate tower. Jeffrey, Kips Bay Tower by I.M. Pei. seierseier, Gottfried Böhm, pilgrimage church, Neviges.
 
+Art Nouveau set: Alphonse Mucha posters (public domain), scans shared by Swallowtail Garden Seeds and K.G.23 (CC0). Galeries Lafayette dome, Onasill / Bill Badzo (public domain mark).
+
+Abyss set, jellyfish (CC BY 2.0 unless noted): GeniusDevil, wohnai, siraf72, Max and Dee, Andi Licious, plus one CC0 image.
+
+Cold light set. Aurora (CC BY 2.0 unless noted): Alfred Weidinger, Lenny K Photography, Beverly Pack, Giuseppe Milo (2), one CC0. Ice (CC BY 2.0 unless noted): Musicaloris, spurekar, Don Komarechka (CC0), Alexey Kljatov, brenkee (CC0), gizmo-the-bandit.
+
+Red planet set (CC BY 2.0 unless noted): Marc Van Norden (2), NASA Goddard Photo and Video, UAHiRISE NASA (CC0), castro.pic, Tupolev und seine Kamera, Earthrise via freespacephotos (CC0).
+
+Space race set (CC BY 2.0): Elsie esq., AlphaTangoBravo / Adam Baker, Terrazzo, jurvetson.
+
 Deep space set: nebula images supplied by the band; check their individual credits before any public use.
 
 License texts: https://creativecommons.org/licenses/by/2.0/
