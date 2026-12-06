@@ -30,6 +30,7 @@ Deep space set: nebula images supplied by the band; check their individual credi
 
 License texts: https://creativecommons.org/licenses/by/2.0/
 
+
 ## Streamed video clips (Wikimedia Commons)
 
 These play straight from Wikimedia Commons; nothing is copied into this repo.
@@ -95,3 +96,65 @@ These play straight from Wikimedia Commons; nothing is copied into this repo.
 - psychedelic: [Cosmic_Dust_Bin_-_Dreamweaver's_Journey_(Cinematic_Music_Video).webm](https://commons.wikimedia.org/wiki/File:Cosmic_Dust_Bin_-_Dreamweaver's_Journey_(Cinematic_Music_Video).webm), Cosmic Dust Bin, CC BY 3.0
 - psychedelic: [Liquid_light_show_version_2.webm](https://commons.wikimedia.org/wiki/File:Liquid_light_show_version_2.webm), POPULAR-SPECTACLE, CC BY-SA 4.0
 - psychedelic: [Liquid_light_show_version_1.2.webm](https://commons.wikimedia.org/wiki/File:Liquid_light_show_version_1.2.webm), POPULAR-SPECTACLE, CC BY-SA 4.0
+- cubism: [Lichtspiel_Opus_I_(1921).webm](https://commons.wikimedia.org/wiki/File:Lichtspiel_Opus_I_(1921).webm), Walter Ruttmann, Public domain
+- cubism: [Lichtspiel_Opus_II_(1922).webm](https://commons.wikimedia.org/wiki/File:Lichtspiel_Opus_II_(1922).webm), Walter Ruttmann, Public domain
+- cubism: [Symphonie_diagonale_(1924).webm](https://commons.wikimedia.org/wiki/File:Symphonie_diagonale_(1924).webm), Viking Eggeling, Public domain
+- cubism: [Lichtspiel_opus_III_(1924).webm](https://commons.wikimedia.org/wiki/File:Lichtspiel_opus_III_(1924).webm), Walter Ruttmann, Public domain
+- cubism: [Lichsspiel_opus_IV_(1925).webm](https://commons.wikimedia.org/wiki/File:Lichsspiel_opus_IV_(1925).webm), Walter Ruttmann, Public domain
+- cubism: [Manhatta_(1921).webm](https://commons.wikimedia.org/wiki/File:Manhatta_(1921).webm), Charles Sheeler and Paul Strand, Public domain
+- cubism: [Meshes_of_the_Afternoon_(1943).webm](https://commons.wikimedia.org/wiki/File:Meshes_of_the_Afternoon_(1943).webm), Maya Deren and Alexandr Hackenschmied, Public domain
+- cubism: [Anemic_Cinema.webm](https://commons.wikimedia.org/wiki/File:Anemic_Cinema.webm), Marcel Duchamp, Public domain
+- concert: [Ram_Narayan_at_the_Shiraz_Arts_Festival.ogv](https://commons.wikimedia.org/wiki/File:Ram_Narayan_at_the_Shiraz_Arts_Festival.ogv), National Iranian Radio and Television, Public domain
+- concert: [Ravi_Shankar_-_Madhuvanti.ogv](https://commons.wikimedia.org/wiki/File:Ravi_Shankar_-_Madhuvanti.ogv), National Iranian Radio and Television, Public domain
+- concert: [Laser_LY-RGBW01_presets_in_smoke_PC291932.webm](https://commons.wikimedia.org/wiki/File:Laser_LY-RGBW01_presets_in_smoke_PC291932.webm), Alexey Vazhnov, CC BY-SA 4.0
+- ww2: [Bombing_of_Hamburg.ogv](https://commons.wikimedia.org/wiki/File:Bombing_of_Hamburg.ogv), United Newsreel, Public domain
+- ww2: [Doolittle_Raid_Over_Tokyo.ogv](https://commons.wikimedia.org/wiki/File:Doolittle_Raid_Over_Tokyo.ogv), Castle Films, Public domain
+- ww2: [Yanks_Smash_Truk.ogv](https://commons.wikimedia.org/wiki/File:Yanks_Smash_Truk.ogv), Castle Films, Public domain
+- ww2: [Winning_Your_Wings,_1942.webm](https://commons.wikimedia.org/wiki/File:Winning_Your_Wings,_1942.webm), US National Archives, Public domain
+- ww2: [Memphis_Belle_-_A_Story_of_a_Flying_Fortress.webm](https://commons.wikimedia.org/wiki/File:Memphis_Belle_-_A_Story_of_a_Flying_Fortress.webm), William Wyler, Public domain
+- ww2: [Film_of_the_15_September_1944_attack_on_the_German_battleship_Tirpitz.webm](https://commons.wikimedia.org/wiki/File:Film_of_the_15_September_1944_attack_on_the_German_battleship_Tirpitz.webm), Royal Australian Air Force, Public domain
+- ww2: [RAF_Sinks_Tirpitz.ogv](https://commons.wikimedia.org/wiki/File:RAF_Sinks_Tirpitz.ogv), Universal Newsreels, CC0
+- ww2: [Canadian_Army_Newsreel,_No._02_(1943).webm](https://commons.wikimedia.org/wiki/File:Canadian_Army_Newsreel,_No._02_(1943).webm), Canadian Army Film Unit, Public domain
+- ww2: [USAAF_B-17_Flying_Fortresses_bombing_raids.webm](https://commons.wikimedia.org/wiki/File:USAAF_B-17_Flying_Fortresses_bombing_raids.webm), Movietone, Public domain
+- ww2: [Gunnery_in_the_B-29.webm](https://commons.wikimedia.org/wiki/File:Gunnery_in_the_B-29.webm), USAAF, Public domain
+- ww2: [Boeing_-_Fortress_of_the_Sky.webm](https://commons.wikimedia.org/wiki/File:Boeing_-_Fortress_of_the_Sky.webm), USAAF and Boeing, Public domain
+- ww2: [Birth_of_the_B-29.webm](https://commons.wikimedia.org/wiki/File:Birth_of_the_B-29.webm), USAAF, Public domain
+- scifi: [Le_Voyage_dans_la_Lune_(1902).webm](https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_Lune_(1902).webm), Georges Méliès, Public domain
+- scifi: [Plan_9_from_Outer_Space_1959_640_x_480.webm](https://commons.wikimedia.org/wiki/File:Plan_9_from_Outer_Space_1959_640_x_480.webm), Edward D. Wood Jr., Public domain
+- scifi: [Day_the_Earth_Stood_Still,_1951_-_trailer.ogv](https://commons.wikimedia.org/wiki/File:Day_the_Earth_Stood_Still,_1951_-_trailer.ogv), Robert Wise, Public domain
+- scifi: [Forbidden_Planet_trailer.webm](https://commons.wikimedia.org/wiki/File:Forbidden_Planet_trailer.webm), Metro-Goldwyn-Mayer, Public domain
+- scifi: [Robot_Monster_trailer_(1953).webm](https://commons.wikimedia.org/wiki/File:Robot_Monster_trailer_(1953).webm), Phil Tucker, Public domain
+- scifi: [Rocketship_X-M_trailer_(1950).webm](https://commons.wikimedia.org/wiki/File:Rocketship_X-M_trailer_(1950).webm), Kurt Neumann, Public domain
+- scifi: [Invaders_from_Mars_trailer_(1953).webm](https://commons.wikimedia.org/wiki/File:Invaders_from_Mars_trailer_(1953).webm), William Cameron Menzies, Public domain
+- scifi: [Flash_Gordon_Conquers_the_Univers,_Chapter_1.ogv](https://commons.wikimedia.org/wiki/File:Flash_Gordon_Conquers_the_Univers,_Chapter_1.ogv), Ford Beebe and Ray Taylor, Public domain
+- scifi: [Aelita_Queen_of_Mars.webm](https://commons.wikimedia.org/wiki/File:Aelita_Queen_of_Mars.webm), Yakov Protazanov, Public domain
+- scifi: [The_Phantom_Empire,_Chapter_1.ogv](https://commons.wikimedia.org/wiki/File:The_Phantom_Empire,_Chapter_1.ogv), Otto Brower and B. Reeves Eason, Public domain
+- scifi: [TeenagersFromOuterSpace-480p.webm](https://commons.wikimedia.org/wiki/File:TeenagersFromOuterSpace-480p.webm), Tom Graeff, Public domain
+- scifi: [Killers_from_space.webm](https://commons.wikimedia.org/wiki/File:Killers_from_space.webm), W. Lee Wilder, Public domain
+- scifi: [The_Lost_World_(1925).webm](https://commons.wikimedia.org/wiki/File:The_Lost_World_(1925).webm), Harry O. Hoyt, Public domain
+- scifi: [Things_To_Come.ogv](https://commons.wikimedia.org/wiki/File:Things_To_Come.ogv), London Film Productions, Public domain
+- scifi: [Donovan's_Brain_(1953)_Original_Trailer_(HD).webm](https://commons.wikimedia.org/wiki/File:Donovan's_Brain_(1953)_Original_Trailer_(HD).webm), Felix Feist, Public domain
+- fantasy: [The_Thief_of_Bagdad_(1924).webm](https://commons.wikimedia.org/wiki/File:The_Thief_of_Bagdad_(1924).webm), Raoul Walsh, Public domain
+- fantasy: [Faust_(1926).webm](https://commons.wikimedia.org/wiki/File:Faust_(1926).webm), F. W. Murnau, Public domain
+- fantasy: [Waxworks_(1924)_by_Paul_Leni.webm](https://commons.wikimedia.org/wiki/File:Waxworks_(1924)_by_Paul_Leni.webm), Paul Leni, Public domain
+- fantasy: [The_Cabinet_of_Dr._Caligari_(1920).webm](https://commons.wikimedia.org/wiki/File:The_Cabinet_of_Dr._Caligari_(1920).webm), Robert Wiene, Public domain
+- fantasy: [Nosferatu_(1922).webm](https://commons.wikimedia.org/wiki/File:Nosferatu_(1922).webm), F. W. Murnau, Public domain
+- fantasy: [Faust_aux_enfers_(1903).webm](https://commons.wikimedia.org/wiki/File:Faust_aux_enfers_(1903).webm), Georges Méliès, Public domain
+- fantasy: [L'Antre_de_la_sorcière_(1906).webm](https://commons.wikimedia.org/wiki/File:L'Antre_de_la_sorcière_(1906).webm), Segundo de Chomón, Public domain
+- fantasy: [Lenticular_cloud_over_Longs_Peak,_Colorado_(time_lapse).ogv](https://commons.wikimedia.org/wiki/File:Lenticular_cloud_over_Longs_Peak,_Colorado_(time_lapse).ogv), Stepleton, CC0
+- fantasy: [Winter_Timelapse_of_Clouds_Roiling_over_Rimrock_on_Okanagan_Mountain.webm](https://commons.wikimedia.org/wiki/File:Winter_Timelapse_of_Clouds_Roiling_over_Rimrock_on_Okanagan_Mountain.webm), Extemporalist, CC0
+- fantasy: [Time_Lapse_Clouds_above_Steens_Mountain_(36203941112).webm](https://commons.wikimedia.org/wiki/File:Time_Lapse_Clouds_above_Steens_Mountain_(36203941112).webm), BLM Oregon and Washington, Public domain
+- fantasy: [Cloud_timelapse_in_New_Mexico.webm](https://commons.wikimedia.org/wiki/File:Cloud_timelapse_in_New_Mexico.webm), John Fowler, CC BY 2.0
+- gonzo: [Las_Vegas_Strip_in_July_1957.webm](https://commons.wikimedia.org/wiki/File:Las_Vegas_Strip_in_July_1957.webm), Unknown author, Public domain
+- gonzo: [Ugly_Duckling_Car_Sales_sign_at_the_Neon_Boneyard.webm](https://commons.wikimedia.org/wiki/File:Ugly_Duckling_Car_Sales_sign_at_the_Neon_Boneyard.webm), Sarah Stierch, CC BY 4.0
+- gonzo: [Lost_Vegas_Viewfinder_footage_-_Stierch_2019.webm](https://commons.wikimedia.org/wiki/File:Lost_Vegas_Viewfinder_footage_-_Stierch_2019.webm), Sarah Stierch, CC BY 4.0
+- gonzo: [Neon_Museum_-_Tim_Burton_-_Stierch_-_2.webm](https://commons.wikimedia.org/wiki/File:Neon_Museum_-_Tim_Burton_-_Stierch_-_2.webm), Sarah Stierch, CC BY 4.0
+- gonzo: [Fitzgeralds_sign_-_Neon_Museum_-_Sarah_Stierch_2019.webm](https://commons.wikimedia.org/wiki/File:Fitzgeralds_sign_-_Neon_Museum_-_Sarah_Stierch_2019.webm), Sarah Stierch, CC BY 4.0
+- gonzo: [Binion's_horseshoe_sign_video_-_Sarah_Stierch_2019.webm](https://commons.wikimedia.org/wiki/File:Binion's_horseshoe_sign_video_-_Sarah_Stierch_2019.webm), Sarah Stierch, CC BY 4.0
+- gonzo: [Aerial_views_of_Las_Vegas_Strip,_Nevada,_USA_at_night_including_The_Bellagio,_The_Flamingo,_MGM_Grand_Hotel,_Caesars_Palace,_The_Cosmopolitan,_Mirage_Hotel_and_Casino_and_the_Venetian_Palazzo_Resort_Casino.webm](https://commons.wikimedia.org/wiki/File:Aerial_views_of_Las_Vegas_Strip,_Nevada,_USA_at_night_including_The_Bellagio,_The_Flamingo,_MGM_Grand_Hotel,_Caesars_Palace,_The_Cosmopolitan,_Mirage_Hotel_and_Casino_and_the_Venetian_Palazzo_Resort_Casino.webm), the Dronalist, CC BY 3.0
+- gonzo: [Flight_over_the_Las_Vegas_strip_in_the_early_morning.webm](https://commons.wikimedia.org/wiki/File:Flight_over_the_Las_Vegas_strip_in_the_early_morning.webm), the Dronalist, CC BY 3.0
+- gonzo: [Truck_Driving_on_Southern_Nevada_Liteweight_Road_in_The_Mojave_Desert.webm](https://commons.wikimedia.org/wiki/File:Truck_Driving_on_Southern_Nevada_Liteweight_Road_in_The_Mojave_Desert.webm), Thomas Farley, CC0
+- gonzo: [Driving_in_The_Beaver_Dam_Wash_National_Conservation_Area.webm](https://commons.wikimedia.org/wiki/File:Driving_in_The_Beaver_Dam_Wash_National_Conservation_Area.webm), Thomas Farley, CC0
+- gonzo: [Nopah_Range_&_Mojave_Desert.webm](https://commons.wikimedia.org/wiki/File:Nopah_Range_&_Mojave_Desert.webm), Thomas Farley, CC0
+- gonzo: [Imperial_Sand_Dunes_Recreation_Area_(28999837086).webm](https://commons.wikimedia.org/wiki/File:Imperial_Sand_Dunes_Recreation_Area_(28999837086).webm), BLM California, Public domain
+- gonzo: [Tour_New_Mexico's_volcanic_badlands.webm](https://commons.wikimedia.org/wiki/File:Tour_New_Mexico's_volcanic_badlands.webm), AGU and NASA, CC BY 3.0
