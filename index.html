@@ -89,7 +89,7 @@ body.remote #remote{display:grid;gap:14px;padding:max(16px,env(safe-area-inset-t
 .cues{display:grid;gap:6px}.cues div{display:flex;gap:8px;align-items:center;font-size:14px}.cues b{font-variant-numeric:tabular-nums;min-width:3.5em}
 .cues select{width:auto;min-height:38px;font-size:14px;flex:1}
 #tp{position:fixed;right:16px;bottom:16px;width:min(720px,calc(100vw - 320px));padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#tp[hidden],#toast[hidden]{display:none}
+#tp[hidden],#toast[hidden],#rowCyc[hidden],#rowBars[hidden],#picHint[hidden]{display:none}
 #toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);padding:12px 18px;font-weight:700;z-index:6;max-width:calc(100vw - 32px);text-align:center}
 #tp input[type=range]{flex:1 1 90px}
 #tp .tpv{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}#tp .tpv input{width:90px;flex:none}
@@ -205,6 +205,12 @@ body.hideUi #tools,body.hideUi #tp,body.hideUi #hud{opacity:0;pointer-events:non
   <div class="lh"><h2>Library</h2><span style="display:flex;gap:8px"><label class="btn">Open a recording<input type="file" class="fIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.aif,.aiff,.opus" hidden></label><button id="lClose">Close</button></span></div>
   <p class="small" style="margin:0">A theme is a folder of images and video. The theme showing now moves through its pictures. The key map switches themes when the music settles into a new key. Drop files on a theme or use Add.</p>
   <div class="lsc"><label for="lNow">Showing now</label><select id="lNow"></select></div>
+  <h2>Picture changes</h2>
+  <div class="lsc"><label for="picMode">New picture</label><select id="picMode"><option value="music">With the music</option><option value="timer">On a timer</option></select></div>
+  <div class="lsc" id="rowBars"><label for="picBars">Every phrase of</label><select id="picBars"><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option><option value="16">16 bars</option></select></div>
+  <p class="small" id="picHint" style="margin:0">Pictures change on each musical phrase, when the band swells, on big hits, and on new riffs and keys.</p>
+  <label class="f" id="rowCyc"><span>New picture every <em id="vCyc"></em></span><input type="range" id="cyc" min="3" max="60" step="1"></label>
+  <label class="f"><span>Picture visibility <em id="vImgA"></em></span><input type="range" id="imgA" min="0" max="1.5" step="0.05"></label>
   <form id="lNew"><input type="text" id="lName" placeholder="New theme, like Interstellar" autocomplete="off" maxlength="40"><button class="pri">Add theme</button></form>
   <h2>Scene sets</h2>
   <p class="small" style="margin:0">The big button jumps to the next set. Inside a set, a repeated riff moves to the next theme.</p>
@@ -219,9 +225,6 @@ body.hideUi #tools,body.hideUi #tp,body.hideUi #hud{opacity:0;pointer-events:non
   <div class="km" id="lKeys"></div>
   <p class="small" id="lKeyNow" style="margin:0"></p>
   <h2>Pictures</h2>
-  <label class="f"><span>Picture visibility <em id="vImgA"></em></span><input type="range" id="imgA" min="0" max="1.5" step="0.05"></label>
-  <label class="f"><span>New picture at least every <em id="vCyc"></em></span><input type="range" id="cyc" min="3" max="60" step="1"></label>
-  <label class="chk"><input type="checkbox" id="picMusic">Big hits and riff changes bring the next picture early</label>
   <div id="lThemes" style="display:grid;gap:10px"></div>
 </aside>
 
@@ -273,7 +276,7 @@ const $=s=>document.querySelector(s);
 const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const DEF=['#ff3b2f','#ff7a1a','#ffb300','#e2e600','#4fdc4a','#00d0a8','#1aa3ff','#3b5bff','#7a3bff','#c03bff','#ff3bd1','#ff3b7a'];
 const SCENES=['Liquid light','Wormhole','Solar mandala'];
-const S={cols:DEF.slice(),grit:1,trail:.982,sens:1,gate:.01,scene:0,key:'auto',chan:'mix',monitor:true,wave:.7,riffAuto:true,keyScene:true,vol:1,mm:[.7,.7,.7],themes:[{id:'nebula',name:'Nebula'},{id:'sun',name:'Sun'},{id:'blossom',name:'Blossom'}],sceneTheme:['nebula','blossom','sun'],picEvery:10,picMusic:true,imgA:.75};
+const S={cols:DEF.slice(),grit:1,trail:.982,sens:1,gate:.01,scene:0,key:'auto',chan:'mix',monitor:true,wave:.7,riffAuto:true,keyScene:true,vol:1,mm:[.7,.7,.7],themes:[{id:'nebula',name:'Nebula'},{id:'sun',name:'Sun'},{id:'blossom',name:'Blossom'}],sceneTheme:['nebula','blossom','sun'],picEvery:10,picMusic:true,picMode:'music',picBars:8,imgA:.75};
 try{Object.assign(S,JSON.parse(localStorage.getItem('lels')||'{}'))}catch(e){}
 if(!S.theme)S.theme=(S.sceneTheme&&S.sceneTheme[S.scene])||'nebula';
 if(!S.keyMap)S.keyMap={};
@@ -469,6 +472,7 @@ function clearMedia(i,forget){const m=MED[i];if(m){freeMedia(m);MED[i]=null;}if(
 const LIB=[];let libDraw=()=>{};
 const TM={scene:-1,idx:[0,0,0],t:0,m:null,next:null,itemId:null,kn:0,kr:0};
 const KICK={n:0,l:0,r:0};
+const MUS={fast:0,slow:0,swell:false,cool:0};
 /* each picture gets its own slow camera move: zoom in or out, pan a new way */
 let kbIn=true,kbAng=Math.random()*6.283;
 function kbStart(m){if(!m)return;kbIn=!kbIn;kbAng+=1.6+Math.random()*2.2;
@@ -505,15 +509,22 @@ function themeMed(dt){
   const items=themeItems();
   if(!items.length){if(TM.m||TM.next||TM.old){freeMedia(TM.m);freeMedia(TM.next);freeMedia(TM.old);TM.m=TM.next=TM.old=null;TM.itemId=null;}return null;}
   if(TM.th!==S.theme){TM.th=S.theme;TM.t=0;}
-  TM.t+=dt;let adv=TM.t>S.picEvery;
-  if(KICK.r!==TM.kr){TM.kr=KICK.r;if(S.picMusic&&TM.t>1.5)adv=true;}
-  if(KICK.n!==TM.kn){TM.kn=KICK.n;if(S.picMusic&&KICK.l>.8&&TM.t>Math.max(2,S.picEvery*.35))adv=true;}
+  TM.t+=dt;let adv=false;
+  if(S.picMode==='timer'){adv=TM.t>S.picEvery;KICK.r!==TM.kr&&(TM.kr=KICK.r);KICK.n!==TM.kn&&(TM.kn=KICK.n);MUS.swell=false;}
+  else{
+    const beat=Math.floor(A.ph);if(TM.beat==null||beat<TM.beat)TM.beat=beat;
+    if(A.bpm&&A.lvl>.08&&beat-TM.beat>=S.picBars*4)adv=true;
+    if(MUS.swell){MUS.swell=false;if(TM.t>3)adv=true;}
+    if(KICK.r!==TM.kr){TM.kr=KICK.r;if(TM.t>1.5)adv=true;}
+    if(KICK.n!==TM.kn){TM.kn=KICK.n;if(KICK.l>.92&&TM.t>4)adv=true;}
+  }
+  if(adv)TM.beat=Math.floor(A.ph);
   const ix=TM.ix||(TM.ix={});ix[S.theme]=ix[S.theme]||0;
   if(adv&&items.length>1&&!TM.next){ix[S.theme]++;TM.t=0;}
   const cur=items[ix[S.theme]%items.length];
   if(cur.id!==TM.itemId){freeMedia(TM.next);TM.next=makeMedia(cur.blob,cur.name,cur.type);TM.itemId=cur.id;markNow();}
   if(TM.next){if(TM.next.type==='video')upMed(TM.next);if(TM.next.ready){freeMedia(TM.old);TM.old=TM.m;TM.m=TM.next;TM.next=null;TM.fade=TM.old?0:1;kbStart(TM.m);}}
-  if(TM.old){TM.fade=Math.min(1,(TM.fade||0)+dt/Math.min(2.5,Math.max(.6,S.picEvery*.25)));if(TM.old.type==='video')upMed(TM.old);if(TM.fade>=1){freeMedia(TM.old);TM.old=null;}}
+  if(TM.old){TM.fade=Math.min(1,(TM.fade||0)+dt/(S.picMode==='timer'?Math.min(2.5,Math.max(.6,S.picEvery*.25)):1.4));if(TM.old.type==='video')upMed(TM.old);if(TM.fade>=1){freeMedia(TM.old);TM.old=null;}}
   return TM.m;}
 function markNow(){document.querySelectorAll('.thg figure').forEach(f=>f.classList.toggle('now',f.dataset.id===TM.itemId));}
 const nextPic=()=>{const ix=TM.ix||(TM.ix={});ix[S.theme]=(ix[S.theme]||0)+1;TM.t=0;};
@@ -830,6 +841,8 @@ function analyze(dt,now){
    const nv=1/Math.max(rmsPk*1.8,.005);for(let k=0;k<512;k++)WV[k]=Math.max(-1,Math.min(1,td[i0+k*4]*nv));}
   const tg=gated&&A.midi>=0?.35+.65*A.lvl:0;A.amt+=(tg-A.amt)*Math.min(1,dt*(tg>A.amt?25:3));
   keyT+=dt;if(keyT>.5){keyT=0;estKey();keySceneCheck(now);}
+  MUS.fast+=(A.lvl-MUS.fast)*Math.min(1,dt*2);MUS.slow+=(A.lvl-MUS.slow)*Math.min(1,dt*.12);MUS.cool-=dt;
+  if(MUS.cool<=0&&MUS.fast>MUS.slow*1.45+.06){MUS.swell=true;MUS.cool=6;}
   A.ph+=dt*(A.bpm||0)/60;A.beat=A.bpm?Math.exp(-(A.ph%1)*5):A.on;
 }
 
@@ -947,7 +960,9 @@ for(const [id,out,fmt,fx,key] of sliders){
 }
 $('#chan').value=S.chan;$('#chan').onchange=e=>{S.chan=e.target.value;save();route();};
 $('#dev').onchange=()=>{if(mode==='live')live();};
-$('#picMusic').checked=S.picMusic;$('#picMusic').onchange=e=>{S.picMusic=e.target.checked;save();};
+{const pm=$('#picMode'),pb=$('#picBars');const sync=()=>{const m=S.picMode==='timer';$('#rowCyc').hidden=!m;$('#rowBars').hidden=m;$('#picHint').hidden=m;};
+ pm.value=S.picMode;pb.value=String(S.picBars);sync();
+ pm.onchange=()=>{S.picMode=pm.value;save();sync();};pb.onchange=()=>{S.picBars=+pb.value;save();};}
 $('#keyScene').checked=S.keyScene;$('#keyScene').onchange=e=>{S.keyScene=e.target.checked;save();};
 $('#riffAuto').checked=S.riffAuto;$('#riffAuto').onchange=e=>{S.riffAuto=e.target.checked;save();};
 $('#monitor').checked=S.monitor;$('#monitor').onchange=e=>{S.monitor=e.target.checked;save();if(mon)mon.gain.value=S.monitor?S.vol:0;};
