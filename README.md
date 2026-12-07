@@ -8,6 +8,10 @@ Two addresses. The plain link is the public demo: Event Horizon only, one Play b
 
 Voice: tap Talk to it, or press V. It listens on top of whatever is playing. Say something three times and it becomes the theme, with video from Wikimedia Commons. Say a Library theme by name to switch to it. Color words tint the paint. Spoken commands: hold that, let it go, clear the room, next set, next picture. The dials are under Settings, Voice.
 
+Shifts: in the demo, three round buttons sit in the middle of the screen (keys 1, 2 and 3 do the same). Each jumps to a spot where the band changes key so you can watch the picture follow: 1 at 6:50, 2 at 15:30 for the climb at 15:50, 3 at 23:55. Play starts at 9:50, where the band is in full flight; slide the bar back for the quiet opening.
+
+The recording is the full 28:46 performance, start to finish, nothing moved or cut, with a light polish for level and bass. The short spliced cut that used to ride inside index.html is gone.
+
 listen-test.html is the lab page for trying voice ideas and copying a test report.
 
 ## Credits
