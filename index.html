@@ -96,6 +96,12 @@ body.clean #vcap{display:none}
 @media(max-width:700px){#vcap{top:auto;bottom:16px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px)}body.withTp #vcap{bottom:150px}}
 body.demo #bLive,body.demo #bDemo,body.demo #bVoice,body.demo #gate label.btn,body.demo #gateKeys,body.demo #bMenu,body.demo #big,body.demo #bLib,body.demo #bSearch,body.demo #bSet,body.demo #menu{display:none!important}
 #gate:not([hidden])~#hud{display:none}
+/* the hidden door to the word test: a faint dot in the top left corner of the demo */
+#lab{display:none}
+body.demo #lab{display:block;position:fixed;left:env(safe-area-inset-left,0px);top:env(safe-area-inset-top,0px);width:52px;height:52px;z-index:7;opacity:.16;transition:opacity .2s}
+body.demo #lab::after{content:"";position:absolute;left:20px;top:20px;width:6px;height:6px;border-radius:50%;background:#f4ead8}
+body.demo #lab:hover,body.demo #lab:focus-visible{opacity:.9}
+body.clean #lab{display:none}
 #toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);padding:12px 18px;font-weight:700;z-index:6;max-width:calc(100vw - 32px);text-align:center}
 #tp input[type=range]{flex:1 1 90px}
 #tp .tpv{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}#tp .tpv input{width:90px;flex:none}
@@ -200,6 +206,7 @@ body.hideUi #tools,body.hideUi #tp,body.hideUi #hud{opacity:0;pointer-events:non
 </section>
 <div id="toast" class="glass" role="status" hidden></div>
 <div id="vcap" class="glass" hidden></div>
+<a id="lab" href="listen-test.html" aria-label="Word test" title="Word test"></a>
 
 <div id="tools"><button class="glass" id="bMenu" type="button" aria-expanded="false">Menu</button><button id="big" type="button"><span id="bigT">Next set</span><small id="bigS"></small></button><button class="glass" id="bLib">Library</button><button class="glass" id="bSearch">Search</button><button class="glass" id="bSet">Settings</button><button class="glass" id="bFs">Fullscreen</button></div>
 
