@@ -4,6 +4,8 @@ Live visuals painted by the band's sound. Open index.html (or the GitHub Pages l
 
 Keys: Space next set, 1 2 3 looks, L library, S settings, / search, C camera, H hide controls, F fullscreen.
 
+Two addresses. The plain link is the public demo: Event Horizon only, one Play button, and the real engine running live on the recording. The key the band is in picks the world (E, B and G stay in deep space, A and D bring the desert dawn), a riff played twice changes the scene, every picture is video, and no picture is shown twice in one playback. Add ?studio to the link, or open studio.html, for the full app with every source and dial. Opened as a file from a folder it is always the full app.
+
 Voice: tap Talk to it, or press V. It listens on top of whatever is playing. Say something three times and it becomes the theme, with video from Wikimedia Commons. Say a Library theme by name to switch to it. Color words tint the paint. Spoken commands: hold that, let it go, clear the room, next set, next picture. The dials are under Settings, Voice.
 
 listen-test.html is the lab page for trying voice ideas and copying a test report.
