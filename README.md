@@ -1,12 +1,20 @@
 # Low End Light Show
 
-Live visuals painted by the band's sound. Open index.html (or the GitHub Pages link) in Chrome or Safari, plug in, and play.
+Live visuals painted by the band's sound. Open index.html (or the GitHub Pages link) in Chrome or Safari, plug in, and play. Keep seed.js in the same folder as index.html: it holds the starter pictures and loads after the page is up.
 
 Keys: Space next set, 1 2 3 looks, L library, S settings, / search, C camera, H hide controls, F fullscreen.
 
 Two addresses. The plain link is the public demo: Event Horizon only, one Play button, and the real engine running live on the recording. The key the band is in picks the world (E, B and G stay in deep space, A and D bring the desert dawn), a riff played twice changes the scene, every picture is video, and no picture is shown twice in one playback. Add ?studio to the link, or open studio.html, for the full app with every source and dial. Opened as a file from a folder it is always the full app.
 
 Voice: tap Talk to it, or press V. It listens on top of whatever is playing. Say something three times and it becomes the theme, with video from Wikimedia Commons. Say a Library theme by name to switch to it. Color words tint the paint. Spoken commands: hold that, let it go, clear the room, next set, next picture. The dials are under Settings, Voice.
+
+The show: the public demo opens on a black splash with the A Mandel mark. Begin runs a short narrated intro over live cuts of the recording, offers the mic, and if you say yes walks you through the red pill and blue pill voice tutorial (hum low, sing high, then low paints red and high paints blue). A montage of worlds follows, then Event Horizon. Talk to it skips the music and listens for words: say one three times and it takes the screen. Skip the intro goes straight to the recording. The Talk to it button stays in the top right while the music plays.
+
+Narration: one file, narration/event-horizon-narration.mp3, played in pieces. The start time of every sentence is in the SAY table in index.html. With the file missing the captions run by themselves on the same clock.
+
+Signature riff: a bass only listener follows the climbing E, G, A, B figure. When it returns after a rest the picture changes and the screen says so. When it comes back with its root an octave up (around 11:17 to 11:27 and again near 14:25) the scene moves to the next theme in the set.
+
+Link preview and home screen: og.png, the icons and manifest.webmanifest carry the A Mandel mark on black. Saved to a phone home screen the page opens full screen on black.
 
 Shifts: in the demo, three round buttons sit in the middle of the screen (keys 1, 2 and 3 do the same). Each jumps to a spot where the band changes key so you can watch the picture follow: 1 at 6:50, 2 at 15:30 for the climb at 15:50, 3 at 23:55. Play starts at 9:50, where the band is in full flight; slide the bar back for the quiet opening.
 
@@ -17,6 +25,8 @@ listen-test.html is the lab page for trying voice ideas and copying a test repor
 ## Credits
 
 Event Horizon recording by André Mandel and friends. All rights reserved.
+
+Narration in André's own voice, rendered with ElevenLabs.
 
 Psychedelic video loops are original, generated for this project.
 
@@ -168,3 +178,12 @@ These play straight from Wikimedia Commons; nothing is copied into this repo.
 - gonzo: [Nopah_Range_&_Mojave_Desert.webm](https://commons.wikimedia.org/wiki/File:Nopah_Range_&_Mojave_Desert.webm), Thomas Farley, CC0
 - gonzo: [Imperial_Sand_Dunes_Recreation_Area_(28999837086).webm](https://commons.wikimedia.org/wiki/File:Imperial_Sand_Dunes_Recreation_Area_(28999837086).webm), BLM California, Public domain
 - gonzo: [Tour_New_Mexico's_volcanic_badlands.webm](https://commons.wikimedia.org/wiki/File:Tour_New_Mexico's_volcanic_badlands.webm), AGU and NASA, CC BY 3.0
+- basketball: [NSF_Diego_Garcia_hosts_basketball_game_(989713).webm](https://commons.wikimedia.org/wiki/File:NSF_Diego_Garcia_hosts_basketball_game_(989713).webm), U.S. Navy, Public domain
+- basketball: [Dunk_in_Serie_A_Basket.ogg](https://commons.wikimedia.org/wiki/File:Dunk_in_Serie_A_Basket.ogg), Francesco Canu, CC BY-SA 4.0
+- basketball: [Esmaixada.ogv](https://commons.wikimedia.org/wiki/File:Esmaixada.ogv), Coentor, CC BY-SA 3.0
+- zoo: [Rothschild's_giraffes_at_Olomouc_Zoo,_30_August_2026.webm](https://commons.wikimedia.org/wiki/File:Rothschild's_giraffes_at_Olomouc_Zoo,_30_August_2026.webm), Dmitry Novoklimov, CC0
+- zoo: [Elephants_feeding_at_Artis.ogv](https://commons.wikimedia.org/wiki/File:Elephants_feeding_at_Artis.ogv), Uusijani, CC0
+- zoo: [Lion_au_zoo_de_la_Bourbansais.webm](https://commons.wikimedia.org/wiki/File:Lion_au_zoo_de_la_Bourbansais.webm), Abujoy, CC BY 4.0
+- bauhaus: [Bauhaus_in_Motion.webm](https://commons.wikimedia.org/wiki/File:Bauhaus_in_Motion.webm), Marian Herget, CC BY 3.0
+- rio: [Rio_de_Janeiro,_Copacabana_Beach,_samba.webm](https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro,_Copacabana_Beach,_samba.webm), Arian Zwegers, CC BY 2.0
+- rio: [RIO_DE_JANEIRO_-_BRASIL_EM_1920_-_VÍDEO_RARO.webm](https://commons.wikimedia.org/wiki/File:RIO_DE_JANEIRO_-_BRASIL_EM_1920_-_V%C3%8DDEO_RARO.webm), Eletro Sam, Public domain
