@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Theme review · Low End Light Show</title>
+<link rel="icon" href="favicon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:#eee;font:15px/1.35 system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;gap:10px}
+header h1{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:#aaa}
+#count{font-size:13px;color:#aaa;text-align:right}
+#count b{color:#fff;font-size:17px}
+#stage{position:relative;flex:1;margin:0 12px}
+.card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#111;touch-action:none;user-select:none;transition:transform .25s ease,opacity .25s ease}
+.card.drag{transition:none}
+.card.back{transform:scale(.95);opacity:.5;pointer-events:none}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
+.tile{position:relative;background:#1a1a1a;overflow:hidden}
+.tile video{width:100%;height:100%;object-fit:cover;display:block}
+.tile i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:12px;color:#666;padding:8px;text-align:center}
+.label{position:absolute;left:0;right:0;bottom:0;padding:48px 18px 18px;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none}
+.label h2{font-size:30px;font-weight:600;letter-spacing:.01em}
+.label p{font-size:13px;color:#bbb;margin-top:4px}
+.stamp{position:absolute;top:22px;padding:6px 14px;border:3px solid;border-radius:8px;font-weight:700;font-size:26px;letter-spacing:.08em;opacity:0;pointer-events:none}
+.stamp.k{left:20px;color:#5be37d;border-color:#5be37d;transform:rotate(-12deg)}
+.stamp.c{right:20px;color:#ff5d5d;border-color:#ff5d5d;transform:rotate(12deg)}
+.done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.done h2{font-size:24px}
+.done p{color:#aaa;max-width:340px}
+nav{display:flex;justify-content:center;align-items:center;gap:14px;padding:12px 16px 14px}
+nav button,.btn{border:0;border-radius:999px;background:#1d1d1d;color:#eee;font:inherit;padding:12px 18px;cursor:pointer}
+nav .big{width:64px;height:64px;padding:0;font-size:15px;font-weight:600}
+nav .cut{background:#3a1414;color:#ff8a8a}
+nav .keep{background:#143a1f;color:#8af0a5}
+.btn.primary{background:#fff;color:#000;font-weight:600}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+#out{width:100%;max-width:360px;height:140px;background:#111;color:#ddd;border:1px solid #333;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,monospace}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>Finale themes</h1><div id="count"></div></header>
+  <div id="stage"></div>
+  <nav>
+    <button id="bUndo" title="Undo">Undo</button>
+    <button id="bCut" class="big cut" title="Cut (left arrow)">Cut</button>
+    <button id="bKeep" class="big keep" title="Keep (right arrow)">Keep</button>
+    <button id="bCopy" title="Copy picks">Copy picks</button>
+  </nav>
+</div>
+<div id="toast"></div>
+<script>
+/* Theme review deck. Reads the clip list from index.html, never writes to it.
+   Picks stay in this browser; Copy picks puts a short list on the clipboard. */
+const BUNDLES=[
+  {name:'Deep space',themes:['nebula','galaxies']},
+  {name:'Desert dawn',themes:['desert','sunrise','sun','blossom']},
+  {name:'Psychedelic trip',themes:['psychedelic'],q:'liquid light show'},
+  {name:'Concrete',themes:['brutalist'],q:'brutalist architecture'},
+  {name:'Art Nouveau',themes:['nouveau']},
+  {name:'Art Deco',themes:['deco']},
+  {name:'Abyss',themes:['ocean']},
+  {name:'Cold light',themes:['aurora','ice']},
+  {name:'Red planet',themes:['mars'],q:'Mars rover'},
+  {name:'Space race',themes:['soviet','apollo','mars']},
+  {name:'Cubist and abstract',themes:['cubism']},
+  {name:'Stage lights',themes:['concert','psychedelic'],q:'concert lights'},
+  {name:'World War II',themes:['ww2']},
+  {name:'Sci fi cinema',themes:['scifi','apollo']},
+  {name:'Fantasy realms',themes:['fantasy']},
+  {name:'Gonzo Vegas',themes:['gonzo']}
+];
+const SKIP=['ALMA_aerial_view.webm','Cerro_Armazones_drone_footage.webm','Time-lapse_of_cherry_tree_blossoms_in_Japan.webm','Cherry_Blossoms_Tidal_Basin_Washington_DC_2024-03-24_18-13-40_1.webm','Japan,_Tokyo_-_Imperial_Palace_cherry_blossoms_2014.webm'];
+const KEY='lels-theme-review-v1';
+const $=s=>document.querySelector(s);
+let ST={picks:{},hist:[]};
+try{ST=Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+let CLIPS=[],SRC={},pos=0;
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800);}
+const kept=()=>BUNDLES.filter(b=>ST.picks[b.name]==='keep').length;
+const nextOpen=()=>BUNDLES.findIndex(b=>!ST.picks[b.name]);
+function counter(){const left=BUNDLES.filter(b=>!ST.picks[b.name]).length;$('#count').innerHTML=`<b>${kept()}</b> kept of 16<br>${left} left`;}
+
+/* pick four examples spread across the bundle's themes */
+function examples(b){
+  const per=b.themes.map(t=>CLIPS.filter(c=>c[0]===t&&!SKIP.includes(c[1])).map(c=>c[1]));
+  const out=[];let i=0;
+  while(out.length<12&&per.some(l=>l.length>i)){per.forEach(l=>{if(l[i]&&!out.includes(l[i]))out.push(l[i]);});i++;}
+  return out;
+}
+async function resolve(files){
+  const need=files.filter(f=>!(f in SRC));
+  for(let i=0;i<need.length;i+=25){const part=need.slice(i,i+25);
+    try{const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=videoinfo&viprop=url|mime|derivatives&titles='+encodeURIComponent(part.map(f=>'File:'+f.replace(/_/g,' ')).join('|'));
+      const j=await (await fetch(u)).json();const pages=Object.values((j.query&&j.query.pages)||{});
+      part.forEach(f=>{const p=pages.find(x=>x.title==='File:'+f.replace(/_/g,' '));SRC[f]=pick(p);});
+    }catch(e){part.forEach(f=>SRC[f]=null);}}
+}
+function pick(p){const v=p&&p.videoinfo&&p.videoinfo[0];if(!v)return null;
+  const ds=(v.derivatives||[]).filter(d=>/webm/.test(d.type)&&d.height&&d.height<=360).sort((a,b)=>b.height-a.height);
+  return ds[0]?ds[0].src:(/webm/.test(v.mime)?v.url:null);}
+async function search(q){
+  try{const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent('filetype:video '+q)+'&prop=videoinfo&viprop=url|mime|derivatives';
+    const j=await (await fetch(u)).json();
+    return Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0)).map(p=>{const f=p.title.replace(/^File:/,'').replace(/ /g,'_');SRC[f]=pick(p);return f;}).filter(f=>SRC[f]);
+  }catch(e){return [];}
+}
+async function pool(b){
+  if(b.pool)return b.pool;
+  let files=examples(b);await resolve(files.slice(0,8));files=files.filter(f=>SRC[f]!==null);
+  if(files.length<4&&b.q){(await search(b.q)).forEach(f=>{if(!files.includes(f))files.push(f);});}
+  b.pool=files;b.at=4;return files;
+}
+
+function tile(src,name){const d=document.createElement('div');d.className='tile';
+  if(!src){d.innerHTML='<i>No clip yet</i>';return d;}
+  const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';v.src=src;v.title=name.replace(/_/g,' ');
+  v.setAttribute('playsinline','');v.play().catch(()=>{});d.appendChild(v);return d;}
+
+async function makeCard(ix,back){
+  const b=BUNDLES[ix];const c=document.createElement('div');c.className='card'+(back?' back':'');
+  c.innerHTML=`<div class="grid"></div><div class="label"><h2></h2><p></p></div><div class="stamp k">KEEP</div><div class="stamp c">CUT</div>`;
+  c.querySelector('h2').textContent=b.name;c.querySelector('p').textContent='Loading examples';
+  $('#stage').appendChild(c);
+  const files=await pool(b);const g=c.querySelector('.grid');
+  await resolve(files.slice(0,4));
+  for(let i=0;i<4;i++){const f=files[i];const t=tile(f&&SRC[f],f||'');g.appendChild(t);
+    t.onclick=()=>{if(c.moved||files.length<=4)return;const nf=files[b.at++%files.length];resolve([nf]).then(()=>{const nt=tile(SRC[nf],nf);nt.onclick=t.onclick;t.replaceWith(nt);});};}
+  c.querySelector('p').textContent=files.length?(files.length>4?'Tap a clip to see another':`${files.length} clip${files.length>1?'s':''} so far`):'No clips yet, keep it to pull some later';
+  return c;
+}
+function stopVideos(c){c.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load();});}
+
+let cur=null,under=null;
+let RT=0;
+async function render(){
+  const my=++RT;$('#stage').innerHTML='';cur=under=null;counter();
+  pos=nextOpen();
+  if(pos<0){finish();return;}
+  const n=BUNDLES.findIndex((b,i)=>i>pos&&!ST.picks[b.name]);
+  const a=await makeCard(pos,false);if(my!==RT){stopVideos(a);a.remove();return;}cur=a;
+  if(n>=0){const u=await makeCard(n,true);if(my!==RT){stopVideos(u);u.remove();return;}under=u;$('#stage').insertBefore(u,cur);}
+  drag(cur);
+}
+function decide(v){
+  if(!cur||pos<0)return;const c=cur;cur=null;
+  ST.picks[BUNDLES[pos].name]=v;ST.hist.push(BUNDLES[pos].name);save();
+  c.style.transform=`translateX(${v==='keep'?120:-120}vw) rotate(${v==='keep'?20:-20}deg)`;c.style.opacity=0;
+  setTimeout(()=>{stopVideos(c);render();},230);
+  if(v==='keep'&&kept()===16)toast('All 16 kept');
+}
+function undo(){const n=ST.hist.pop();if(!n){toast('Nothing to undo');return;}delete ST.picks[n];save();
+  document.querySelectorAll('.card').forEach(stopVideos);render();}
+function drag(c){let x0=null,dx=0;
+  c.onpointerdown=e=>{x0=e.clientX;dx=0;c.moved=false;c.classList.add('drag');c.setPointerCapture(e.pointerId);};
+  c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)>8)c.moved=true;
+    c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    c.querySelector('.stamp.k').style.opacity=Math.max(0,Math.min(1,dx/110));c.querySelector('.stamp.c').style.opacity=Math.max(0,Math.min(1,-dx/110));};
+  const up=()=>{if(x0===null)return;x0=null;c.classList.remove('drag');
+    if(Math.abs(dx)>110)decide(dx>0?'keep':'cut');
+    else{c.style.transform='';c.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0);}
+    setTimeout(()=>c.moved=false,0);};
+  c.onpointerup=up;c.onpointercancel=up;}
+
+function picksText(){
+  const k=BUNDLES.filter(b=>ST.picks[b.name]==='keep').map(b=>b.name),x=BUNDLES.filter(b=>ST.picks[b.name]==='cut').map(b=>b.name),o=BUNDLES.filter(b=>!ST.picks[b.name]).map(b=>b.name);
+  return `Theme picks\nKeep (${k.length}): ${k.join(', ')||'none'}\nCut (${x.length}): ${x.join(', ')||'none'}`+(o.length?`\nNot seen (${o.length}): ${o.join(', ')}`:'');
+}
+async function copy(){const t=picksText();
+  try{await navigator.clipboard.writeText(t);toast('Picks copied, paste them in the chat');}
+  catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
+    try{document.execCommand('copy');toast('Picks copied, paste them in the chat');}catch(_){toast('Select the text and copy it');}a.remove();}
+  const o=$('#out');if(o)o.value=t;}
+function finish(){
+  const d=document.createElement('div');d.className='done';
+  d.innerHTML=`<h2>${kept()} themes kept</h2><p>Copy your picks and paste them in the chat. Then we move on to the clips inside each theme.</p><textarea id="out" readonly></textarea><button class="btn primary" id="bCopy2">Copy picks</button><button class="btn" id="bAgain">Start over</button>`;
+  $('#stage').appendChild(d);$('#out').value=picksText();
+  $('#bCopy2').onclick=copy;
+  $('#bAgain').onclick=()=>{ST={picks:{},hist:[]};save();render();};
+}
+
+$('#bKeep').onclick=()=>decide('keep');$('#bCut').onclick=()=>decide('cut');$('#bUndo').onclick=undo;$('#bCopy').onclick=copy;
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')decide('keep');else if(e.key==='ArrowLeft')decide('cut');else if((e.metaKey||e.ctrlKey)&&e.key==='z')undo();});
+
+(async()=>{
+  try{const h=await (await fetch('index.html',{cache:'no-cache'})).text();
+    const m=h.match(/id="clips">([\s\S]*?)<\/script>/);CLIPS=m?JSON.parse(m[1]):[];}
+  catch(e){toast('Could not read the clip list');}
+  render();
+})();
+</script>
+</body>
+</html>
