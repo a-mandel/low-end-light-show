@@ -92,7 +92,7 @@ const KEY='lels-clip-review-v1',GOAL=16;
 const $=s=>document.querySelector(s);
 let ST={picks:{},hist:{},extra:{}};
 try{ST=Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-if(!ST.safe1){ST.extra={};ST.safe1=1;}
+if(!ST.safe2){ST.extra={};ST.safe2=1;}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 function spLabel(){const b=document.getElementById('bSpeed');if(b)b.textContent={0.25:'¼×',0.5:'½×',1:'1×'}[SPEED];}
 const SPEEDS=[1,0.5,0.25];let SPEED=1;ST.rate=ST.rate||{};
@@ -114,19 +114,13 @@ async function resolve(files){const need=files.filter(f=>!(f in SRC));
       const pages=Object.values((j.query&&j.query.pages)||{});
       part.forEach(f=>{const p=pages.find(x=>x.title==='File:'+f.replace(/_/g,' '));const r=pickSrc(p);SRC[f]=r&&r.src?r:null;});
     }catch(e){part.forEach(f=>{if(!(f in SRC))SRC[f]=undefined;});}}}
-async function search(q,n){
-  try{const j=await (await fetch(API+'&generator=search&gsrnamespace=6&gsrlimit='+(n||30)+'&gsrsearch='+encodeURIComponent('filetype:video '+q)+'&prop=videoinfo|categories&cllimit=max&viprop=url|mime|derivatives|size')).json();
-    return Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0)).map(p=>{const f=p.title.replace(/^File:/,'').replace(/ /g,'_');const r=pickSrc(p);
-      if(!r||!r.src||r.dur<4||r.dur>1500)return null;
-      if(UNSAFE.test(p.title+' '+(p.categories||[]).map(c=>c.title).join(' ')))return null;SRC[f]=r;return f;}).filter(Boolean);
-  }catch(e){return [];}}
+const VETTED={psychedelic:["How_to_paint_on_Water_for_Paper_Marbling_and_Ebru_Art.ogv", "Ink_drops_in_water.ogv", "Convection1.ogv", "Ferrofluid_in_Simulated_Microgravity.webm", "DIY_Ferrocell,_View_Magnetic_Fields_with_Ferrofluid.webm", "Мыльная_пленка_под_микроскопом.webm", "Мыльные_пузыри_1.webm", "Fractal-zoom-1-04-Snowflake.ogv", "Fractal-zoom-1-06-inside_a_moth.ogv", "Fractal-zoom-1-15-rupture.ogv", "Fractal-zoom-1-03-Mandelbrot_Buzzsaw.ogv", "Mandelbrot_sequence_new.webm", "Mandelbrot_zoom_1.webm", "MandelbrotSetZoom-Part2.ogv", "MandelbrotSetZoom-Part3.ogv", "MandelbrotSetZoom-Part1.ogv", "GoldenSpiralLogarithmic_color_in.webm", "Mandelbrotzoom_(R_-0,5;_I_0)_8K_FUHD_27062019.webm", "Mandelbrotzoom_-_R_-0,5_I_0_8K_FUHD_27062019.webm", "Mandelbrotzoom_(0,5_R_0,5_I)_Raue_Fraktalkante_8K_FUHD.webm", "Mandelbrot-Zoom_'Eschertreppenvisitation'_mit_Musik_4K_UHD_60_FPS.webm", "Mandelbrot-Zoom_'Seepferdchenbuchtzyklenkumulation'_4K_UHD_60_FPS.webm", "Mandelbrotzoom_Wiki_h265_CRF04_20210412_006GANZ.webm", "Mandelbrot_set_fractal_zoom.webm", "Lava_lamp_(oT)_01_ies.ogv", "Lava_lamp_(oT)_02_ies.ogv", "Lava_lamp_(oT)_03_ies.ogv", "Lava_lamp_(oT)_04_ies.ogv", "Lava_lamp_(oT)_05_ies.ogv", "Lava_lamp_(oT)_06_ies.ogv", "Lava_lamp_(oT)_07_ies.ogv"]};
 async function fetchMore(id,quiet){
-  const t=THEMES.find(x=>x[0]===id);const qs=[t[2]].concat(EXTRA_Q[id]||[]);
-  const have=new Set(list(id).map(x=>x.f));let added=0;
-  const n=(ST.extra[id]||[]).length;const q=qs[Math.floor(n/30)%qs.length];
-  for(const qq of (n===0?qs:[q])){(await search(qq,n===0?30:40)).forEach(f=>{if(!have.has(f)){have.add(f);(ST.extra[id]=ST.extra[id]||[]).push({f,q:qq});added++;}});}
-  save();if(!quiet)toast(added?added+' more clips added':'No new clips found for that search');return added;}
-
+  /* Live open search is off: it surfaced adult videos. Only hand checked file names are added. */
+  const have=new Set(list(id).map(x=>x.f));const add=(VETTED[id]||[]).filter(f=>!have.has(f));
+  if(add.length){ST.extra[id]=(ST.extra[id]||[]).concat(add.map(f=>({f,q:'hand checked'})));save();}
+  if(!quiet)toast(add.length?add.length+' more clips added':'No more checked clips for this theme yet. Ask Claude for more.',2600);
+  return add.length;}
 function home(){
   CUR=null;$('#deck').style.display='none';$('#home').style.display='grid';$('#foot').style.display='flex';$('#back').hidden=true;$('#title').hidden=false;
   const tot=THEMES.reduce((a,t)=>a+kept(t[0]),0);$('#count').innerHTML=`<b>${tot}</b> kept`;
@@ -148,7 +142,7 @@ function makeCard(it,back){
   const c=document.createElement('div');c.className='card'+(back?' back':'');
   c.innerHTML=`<div class="msg">Loading</div><div class="label"><h2></h2><p></p></div><div class="stamp k">KEEP</div><div class="stamp c">CUT</div>`;
   c.querySelector('h2').textContent=it.f.replace(/\.[a-z0-9]+$/i,'').replace(/_/g,' ');
-  c.querySelector('p').textContent=it.fresh?'New from Commons, search: '+(it.q||''):(it.by||'')+(it.lic?' · '+it.lic:'');
+  c.querySelector('p').textContent=it.fresh?'New, hand checked':(it.by||'')+(it.lic?' · '+it.lic:'');
   if(FLAG[it.f]||it.fresh){const t=document.createElement('div');t.className='tag';t.textContent=FLAG[it.f]||'New';c.appendChild(t);}
   const r=SRC[it.f];
   if(r&&r.src){const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload=back?'metadata':'auto';v.autoplay=!back;
