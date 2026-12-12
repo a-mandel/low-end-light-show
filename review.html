@@ -4,197 +4,199 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>Theme review · Low End Light Show</title>
+<title>Clip review · Low End Light Show</title>
 <link rel="icon" href="favicon.png">
 <style>
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#000;color:#eee;font:15px/1.35 system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#eee;font:15px/1.35 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;gap:10px;min-height:52px}
 header h1{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:#aaa}
+#back{background:none;border:0;color:#ddd;font:inherit;font-size:15px;padding:6px 0;cursor:pointer}
 #count{font-size:13px;color:#aaa;text-align:right}
 #count b{color:#fff;font-size:17px}
+#home{flex:1;overflow-y:auto;padding:4px 12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.th{background:#161616;border:0;border-radius:14px;color:#eee;font:inherit;text-align:left;padding:14px;cursor:pointer;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.th b{font-size:17px;font-weight:600}
+.th small{color:#999;font-size:12px}
+.th .bar{height:3px;background:#2a2a2a;border-radius:2px;margin-top:8px;overflow:hidden}
+.th .bar i{display:block;height:100%;background:#5be37d}
+.th.new b::after{content:" new";font-size:11px;color:#f5b041;font-weight:500}
+#deck{flex:1;display:none;flex-direction:column}
 #stage{position:relative;flex:1;margin:0 12px}
 .card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#111;touch-action:none;user-select:none;transition:transform .25s ease,opacity .25s ease}
 .card.drag{transition:none}
-.card.back{transform:scale(.95);opacity:.5;pointer-events:none}
-.grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
-.tile{position:relative;background:#1a1a1a;overflow:hidden}
-.tile video{width:100%;height:100%;object-fit:cover;display:block}
-.tile i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:12px;color:#666;padding:8px;text-align:center}
-.label{position:absolute;left:0;right:0;bottom:0;padding:48px 18px 18px;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none}
-.label h2{font-size:30px;font-weight:600;letter-spacing:.01em}
-.label p{font-size:13px;color:#bbb;margin-top:4px}
+.card.back{transform:scale(.95);opacity:.4;pointer-events:none}
+.card video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.card .msg{position:absolute;inset:0;display:grid;place-items:center;color:#777;font-size:13px;padding:20px;text-align:center}
+.label{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none}
+.label h2{font-size:15px;font-weight:500;line-height:1.3;word-break:break-word}
+.label p{font-size:12px;color:#aaa;margin-top:3px}
+.tag{position:absolute;top:14px;left:14px;font-size:11px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.6);color:#f5b041;pointer-events:none}
 .stamp{position:absolute;top:22px;padding:6px 14px;border:3px solid;border-radius:8px;font-weight:700;font-size:26px;letter-spacing:.08em;opacity:0;pointer-events:none}
-.stamp.k{left:20px;color:#5be37d;border-color:#5be37d;transform:rotate(-12deg)}
-.stamp.c{right:20px;color:#ff5d5d;border-color:#ff5d5d;transform:rotate(12deg)}
+.stamp.k{right:20px;color:#5be37d;border-color:#5be37d;transform:rotate(12deg)}
+.stamp.c{left:20px;color:#ff5d5d;border-color:#ff5d5d;transform:rotate(-12deg)}
 .done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
-.done h2{font-size:24px}
+.done h2{font-size:22px}
 .done p{color:#aaa;max-width:340px}
-nav{display:flex;justify-content:center;align-items:center;gap:14px;padding:12px 16px 14px}
-nav button,.btn{border:0;border-radius:999px;background:#1d1d1d;color:#eee;font:inherit;padding:12px 18px;cursor:pointer}
-nav .big{width:64px;height:64px;padding:0;font-size:15px;font-weight:600}
+nav{display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 16px 14px}
+nav button,.btn{border:0;border-radius:999px;background:#1d1d1d;color:#eee;font:inherit;padding:12px 16px;cursor:pointer}
+nav .big{width:64px;height:64px;padding:0;font-weight:600}
 nav .cut{background:#3a1414;color:#ff8a8a}
 nav .keep{background:#143a1f;color:#8af0a5}
 .btn.primary{background:#fff;color:#000;font-weight:600}
-#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#foot{padding:10px 12px 14px;display:flex;gap:10px}
+#foot .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
-#out{width:100%;max-width:360px;height:140px;background:#111;color:#ddd;border:1px solid #333;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,monospace}
+#out{position:fixed;left:-9999px}
 </style>
 </head>
 <body>
 <div id="app">
-  <header><h1>Finale themes</h1><div id="count"></div></header>
-  <div id="stage"></div>
-  <nav>
-    <button id="bUndo" title="Undo">Undo</button>
-    <button id="bCut" class="big cut" title="Cut (left arrow)">Cut</button>
-    <button id="bKeep" class="big keep" title="Keep (right arrow)">Keep</button>
-    <button id="bCopy" title="Copy picks">Copy picks</button>
-  </nav>
+  <header><button id="back" hidden>‹ Themes</button><h1 id="title">Clip review</h1><div id="count"></div></header>
+  <div id="home"></div>
+  <div id="foot"><button class="btn primary" id="bCopyAll">Copy all picks</button></div>
+  <div id="deck">
+    <div id="stage"></div>
+    <nav>
+      <button id="bUndo">Undo</button>
+      <button id="bCut" class="big cut" title="Cut (left arrow)">Cut</button>
+      <button id="bKeep" class="big keep" title="Keep (right arrow)">Keep</button>
+      <button id="bMore">More</button>
+    </nav>
+  </div>
 </div>
 <div id="toast"></div>
+<textarea id="out" readonly></textarea>
 <script>
-/* Theme review deck. Reads the clip list from index.html, never writes to it.
-   Picks stay in this browser; Copy picks puts a short list on the clipboard. */
-const BUNDLES=[
-  {name:'Deep space',themes:['nebula','galaxies']},
-  {name:'Desert dawn',themes:['desert','sunrise','sun','blossom']},
-  {name:'Psychedelic trip',themes:['psychedelic'],q:'liquid light show'},
-  {name:'Concrete',themes:['brutalist'],q:'brutalist architecture'},
-  {name:'Art Nouveau',themes:['nouveau']},
-  {name:'Art Deco',themes:['deco']},
-  {name:'Abyss',themes:['ocean']},
-  {name:'Cold light',themes:['aurora','ice']},
-  {name:'Red planet',themes:['mars'],q:'Mars rover'},
-  {name:'Space race',themes:['soviet','apollo','mars']},
-  {name:'Cubist and abstract',themes:['cubism']},
-  {name:'Stage lights',themes:['concert','psychedelic'],q:'concert lights'},
-  {name:'World War II',themes:['ww2']},
-  {name:'Sci fi cinema',themes:['scifi','apollo']},
-  {name:'Fantasy realms',themes:['fantasy']},
-  {name:'Gonzo Vegas',themes:['gonzo']}
+/* Clip review stack. Reads the clip list from index.html and never writes to it.
+   Each theme gets its app clips plus fresh Wikimedia Commons candidates.
+   Picks stay in this browser; Copy all picks puts a list on the clipboard to paste in the chat. */
+const THEMES=[
+  ['desert','Desert','sand dunes aerial'],['sunrise','Sunrise','sunrise timelapse'],['sun','Sun','solar dynamics observatory'],['blossom','Blossom','flower blooming timelapse'],
+  ['psychedelic','Psychedelic','liquid light show'],['roadtrip','Road trip','Route 66',1],['brutalist','Brutalism','brutalist architecture'],
+  ['nebula','Nebula','nebula zoom'],['galaxies','Galaxies','galaxy zoom'],['aurora','Aurora','aurora timelapse'],['ice','Ice','glacier aerial'],
+  ['ocean','Abyss','jellyfish'],['nouveau','Art Nouveau','Paris 1900'],['deco','Art Deco','Manhattan aerial'],['cubism','Cubist and abstract','abstract animation'],
+  ['concert','Stage lights','concert lights'],['soviet','Space race','Soviet rocket launch'],['apollo','Apollo','Apollo moon'],['mars','Red planet','Mars rover',1],
+  ['ww2','World War II','B-17 bomber'],['scifi','Sci fi cinema','science fiction film trailer'],['fantasy','Fantasy realms','cloud timelapse'],
+  ['gonzo','Gonzo Vegas','Las Vegas neon'],['rio','Rio','Rio de Janeiro']
 ];
-const SKIP=['ALMA_aerial_view.webm','Cerro_Armazones_drone_footage.webm','Time-lapse_of_cherry_tree_blossoms_in_Japan.webm','Cherry_Blossoms_Tidal_Basin_Washington_DC_2024-03-24_18-13-40_1.webm','Japan,_Tokyo_-_Imperial_Palace_cherry_blossoms_2014.webm'];
-const KEY='lels-theme-review-v1';
+const EXTRA_Q={roadtrip:['Joshua Tree','Mojave Desert driving','Nevada highway','neon motel sign'],brutalist:['Barbican','concrete building drone','Habitat 67'],psychedelic:['kaleidoscope','fractal zoom','lava lamp']};
+const FLAG={'ALMA_aerial_view.webm':'Flagged: satellite dishes','Cerro_Armazones_drone_footage.webm':'Flagged: mining look','Time-lapse_of_cherry_tree_blossoms_in_Japan.webm':'Flagged: street trees','Cherry_Blossoms_Tidal_Basin_Washington_DC_2024-03-24_18-13-40_1.webm':'Flagged: street trees','Japan,_Tokyo_-_Imperial_Palace_cherry_blossoms_2014.webm':'Flagged: street trees'};
+const KEY='lels-clip-review-v1',GOAL=16;
 const $=s=>document.querySelector(s);
-let ST={picks:{},hist:[]};
+let ST={picks:{},hist:{},extra:{}};
 try{ST=Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
-let CLIPS=[],SRC={},pos=0;
+let CLIPS=[],SRC={},CUR=null,pos=-1,cur=null,RT=0;
+const API='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*';
 
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800);}
-const kept=()=>BUNDLES.filter(b=>ST.picks[b.name]==='keep').length;
-const nextOpen=()=>BUNDLES.findIndex(b=>!ST.picks[b.name]);
-function counter(){const left=BUNDLES.filter(b=>!ST.picks[b.name]).length;$('#count').innerHTML=`<b>${kept()}</b> kept of 16<br>${left} left`;}
+function toast(t,ms){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),ms||1800);}
+const P=id=>ST.picks[id]||(ST.picks[id]={});
+function list(id){const own=CLIPS.filter(c=>c[0]===id).map(c=>({f:c[1],by:c[2],lic:c[3]}));
+  const ex=(ST.extra[id]||[]).filter(e=>!own.some(o=>o.f===e.f)).map(e=>Object.assign({fresh:1},e));return own.concat(ex);}
+const kept=id=>Object.values(P(id)).filter(v=>v==='k').length;
 
-/* pick four examples spread across the bundle's themes */
-function examples(b){
-  const per=b.themes.map(t=>CLIPS.filter(c=>c[0]===t&&!SKIP.includes(c[1])).map(c=>c[1]));
-  const out=[];let i=0;
-  while(out.length<12&&per.some(l=>l.length>i)){per.forEach(l=>{if(l[i]&&!out.includes(l[i]))out.push(l[i]);});i++;}
-  return out;
-}
-async function resolve(files){
-  const need=files.filter(f=>!(f in SRC));
+function pickSrc(p){const v=p&&p.videoinfo&&p.videoinfo[0];if(!v)return null;
+  const ds=(v.derivatives||[]).filter(d=>/webm/.test(d.type)&&d.height&&d.height<=480).sort((a,b)=>b.height-a.height);
+  return {src:ds[0]?ds[0].src:(/webm/.test(v.mime)?v.url:null),dur:v.duration||0};}
+async function resolve(files){const need=files.filter(f=>!(f in SRC));
   for(let i=0;i<need.length;i+=25){const part=need.slice(i,i+25);
-    try{const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=videoinfo&viprop=url|mime|derivatives&titles='+encodeURIComponent(part.map(f=>'File:'+f.replace(/_/g,' ')).join('|'));
-      const j=await (await fetch(u)).json();const pages=Object.values((j.query&&j.query.pages)||{});
-      part.forEach(f=>{const p=pages.find(x=>x.title==='File:'+f.replace(/_/g,' '));SRC[f]=pick(p);});
-    }catch(e){part.forEach(f=>SRC[f]=null);}}
-}
-function pick(p){const v=p&&p.videoinfo&&p.videoinfo[0];if(!v)return null;
-  const ds=(v.derivatives||[]).filter(d=>/webm/.test(d.type)&&d.height&&d.height<=360).sort((a,b)=>b.height-a.height);
-  return ds[0]?ds[0].src:(/webm/.test(v.mime)?v.url:null);}
-async function search(q){
-  try{const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent('filetype:video '+q)+'&prop=videoinfo&viprop=url|mime|derivatives';
-    const j=await (await fetch(u)).json();
-    return Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0)).map(p=>{const f=p.title.replace(/^File:/,'').replace(/ /g,'_');SRC[f]=pick(p);return f;}).filter(f=>SRC[f]);
-  }catch(e){return [];}
-}
-async function pool(b){
-  if(b.pool)return b.pool;
-  let files=examples(b);await resolve(files.slice(0,8));files=files.filter(f=>SRC[f]!==null);
-  if(files.length<4&&b.q){(await search(b.q)).forEach(f=>{if(!files.includes(f))files.push(f);});}
-  b.pool=files;b.at=4;return files;
-}
+    try{const j=await (await fetch(API+'&prop=videoinfo&viprop=url|mime|derivatives|size&titles='+encodeURIComponent(part.map(f=>'File:'+f.replace(/_/g,' ')).join('|')))).json();
+      const pages=Object.values((j.query&&j.query.pages)||{});
+      part.forEach(f=>{const p=pages.find(x=>x.title==='File:'+f.replace(/_/g,' '));const r=pickSrc(p);SRC[f]=r&&r.src?r:null;});
+    }catch(e){part.forEach(f=>{if(!(f in SRC))SRC[f]=undefined;});}}}
+async function search(q,n){
+  try{const j=await (await fetch(API+'&generator=search&gsrnamespace=6&gsrlimit='+(n||30)+'&gsrsearch='+encodeURIComponent('filetype:video '+q)+'&prop=videoinfo&viprop=url|mime|derivatives|size')).json();
+    return Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0)).map(p=>{const f=p.title.replace(/^File:/,'').replace(/ /g,'_');const r=pickSrc(p);
+      if(!r||!r.src||r.dur<4||r.dur>1500)return null;SRC[f]=r;return f;}).filter(Boolean);
+  }catch(e){return [];}}
+async function fetchMore(id,quiet){
+  const t=THEMES.find(x=>x[0]===id);const qs=[t[2]].concat(EXTRA_Q[id]||[]);
+  const have=new Set(list(id).map(x=>x.f));let added=0;
+  const n=(ST.extra[id]||[]).length;const q=qs[Math.floor(n/30)%qs.length];
+  for(const qq of (n===0?qs:[q])){(await search(qq,n===0?30:40)).forEach(f=>{if(!have.has(f)){have.add(f);(ST.extra[id]=ST.extra[id]||[]).push({f,q:qq});added++;}});}
+  save();if(!quiet)toast(added?added+' more clips added':'No new clips found for that search');return added;}
 
-function tile(src,name){const d=document.createElement('div');d.className='tile';
-  if(!src){d.innerHTML='<i>No clip yet</i>';return d;}
-  const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';v.src=src;v.title=name.replace(/_/g,' ');
-  v.setAttribute('playsinline','');v.play().catch(()=>{});d.appendChild(v);return d;}
+function home(){
+  CUR=null;$('#deck').style.display='none';$('#home').style.display='grid';$('#foot').style.display='flex';$('#back').hidden=true;$('#title').hidden=false;
+  const tot=THEMES.reduce((a,t)=>a+kept(t[0]),0);$('#count').innerHTML=`<b>${tot}</b> kept`;
+  $('#home').innerHTML='';
+  THEMES.forEach(([id,name,,isNew])=>{const n=list(id).length,k=kept(id),seen=Object.keys(P(id)).length;
+    const b=document.createElement('button');b.className='th'+(isNew?' new':'');
+    b.innerHTML=`<div><b></b><br><small>${k} of ${GOAL} kept · ${seen}/${n||'?'} seen</small></div><div class="bar"><i style="width:${Math.min(100,k/GOAL*100)}%"></i></div>`;
+    b.querySelector('b').textContent=name;b.onclick=()=>open(id);$('#home').appendChild(b);});}
 
-async function makeCard(ix,back){
-  const b=BUNDLES[ix];const c=document.createElement('div');c.className='card'+(back?' back':'');
-  c.innerHTML=`<div class="grid"></div><div class="label"><h2></h2><p></p></div><div class="stamp k">KEEP</div><div class="stamp c">CUT</div>`;
-  c.querySelector('h2').textContent=b.name;c.querySelector('p').textContent='Loading examples';
-  $('#stage').appendChild(c);
-  const files=await pool(b);const g=c.querySelector('.grid');
-  await resolve(files.slice(0,4));
-  for(let i=0;i<4;i++){const f=files[i];const t=tile(f&&SRC[f],f||'');g.appendChild(t);
-    t.onclick=()=>{if(c.moved||files.length<=4)return;const nf=files[b.at++%files.length];resolve([nf]).then(()=>{const nt=tile(SRC[nf],nf);nt.onclick=t.onclick;t.replaceWith(nt);});};}
-  c.querySelector('p').textContent=files.length?(files.length>4?'Tap a clip to see another':`${files.length} clip${files.length>1?'s':''} so far`):'No clips yet, keep it to pull some later';
-  return c;
-}
-function stopVideos(c){c.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load();});}
+async function open(id){
+  CUR=id;$('#home').style.display='none';$('#foot').style.display='none';$('#deck').style.display='flex';$('#back').hidden=false;$('#title').hidden=true;
+  $('#stage').innerHTML='<div class="done"><p>Loading clips</p></div>';
+  if(!(ST.extra[id]||[]).length){await fetchMore(id,true);}
+  render();}
+const nextOpen=(a)=>{const L=list(CUR),p=P(CUR);for(let i=a;i<L.length;i++)if(!p[L[i].f])return i;return -1;};
+function counter(){const L=list(CUR),p=P(CUR);const left=L.filter(x=>!p[x.f]).length;$('#count').innerHTML=`<b>${kept(CUR)}</b> of ${GOAL} kept<br>${left} left`;}
 
-let cur=null,under=null;
-let RT=0;
+function makeCard(it,back){
+  const c=document.createElement('div');c.className='card'+(back?' back':'');
+  c.innerHTML=`<div class="msg">Loading</div><div class="label"><h2></h2><p></p></div><div class="stamp k">KEEP</div><div class="stamp c">CUT</div>`;
+  c.querySelector('h2').textContent=it.f.replace(/\.[a-z0-9]+$/i,'').replace(/_/g,' ');
+  c.querySelector('p').textContent=it.fresh?'New from Commons, search: '+(it.q||''):(it.by||'')+(it.lic?' · '+it.lic:'');
+  if(FLAG[it.f]||it.fresh){const t=document.createElement('div');t.className='tag';t.textContent=FLAG[it.f]||'New';c.appendChild(t);}
+  const r=SRC[it.f];
+  if(r&&r.src){const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload=back?'metadata':'auto';v.autoplay=!back;
+    v.onloadedmetadata=()=>{if(v.duration>40)v.currentTime=Math.min(v.duration*0.2,60);};
+    v.onplaying=()=>{const m=c.querySelector('.msg');if(m)m.remove();};
+    v.onerror=()=>{const m=c.querySelector('.msg');if(m)m.textContent='This clip will not play here. Swipe it away.';};
+    v.src=r.src;c.insertBefore(v,c.firstChild);if(!back)v.play().catch(()=>{});}
+  else c.querySelector('.msg').textContent=r===null?'Clip missing on Commons. Swipe it away.':'Could not reach Commons. Check the connection.';
+  return c;}
+function stopV(c){c.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load();});}
+
 async function render(){
-  const my=++RT;$('#stage').innerHTML='';cur=under=null;counter();
-  pos=nextOpen();
+  const my=++RT;document.querySelectorAll('.card').forEach(stopV);$('#stage').innerHTML='';cur=null;counter();
+  const L=list(CUR);pos=nextOpen(0);
   if(pos<0){finish();return;}
-  const n=BUNDLES.findIndex((b,i)=>i>pos&&!ST.picks[b.name]);
-  const a=await makeCard(pos,false);if(my!==RT){stopVideos(a);a.remove();return;}cur=a;
-  if(n>=0){const u=await makeCard(n,true);if(my!==RT){stopVideos(u);u.remove();return;}under=u;$('#stage').insertBefore(u,cur);}
-  drag(cur);
-}
+  const n=nextOpen(pos+1);
+  await resolve(L.slice(pos,pos+6).map(x=>x.f));if(my!==RT)return;
+  if(n>=0)$('#stage').appendChild(makeCard(L[n],true));
+  cur=makeCard(L[pos],false);$('#stage').appendChild(cur);drag(cur);}
 function decide(v){
-  if(!cur||pos<0)return;const c=cur;cur=null;
-  ST.picks[BUNDLES[pos].name]=v;ST.hist.push(BUNDLES[pos].name);save();
-  c.style.transform=`translateX(${v==='keep'?120:-120}vw) rotate(${v==='keep'?20:-20}deg)`;c.style.opacity=0;
-  setTimeout(()=>{stopVideos(c);render();},230);
-  if(v==='keep'&&kept()===16)toast('All 16 kept');
-}
-function undo(){const n=ST.hist.pop();if(!n){toast('Nothing to undo');return;}delete ST.picks[n];save();
-  document.querySelectorAll('.card').forEach(stopVideos);render();}
+  if(!cur||pos<0)return;const c=cur;cur=null;const f=list(CUR)[pos].f;
+  P(CUR)[f]=v;(ST.hist[CUR]=ST.hist[CUR]||[]).push(f);save();
+  c.style.transform=`translateX(${v==='k'?120:-120}vw) rotate(${v==='k'?20:-20}deg)`;c.style.opacity=0;
+  setTimeout(()=>{stopV(c);render();},220);
+  if(v==='k'&&kept(CUR)===GOAL)toast(GOAL+' kept for this theme. Keep going if you like.',2600);}
+function undo(){const h=ST.hist[CUR]||[];const f=h.pop();if(!f){toast('Nothing to undo');return;}delete P(CUR)[f];save();render();}
 function drag(c){let x0=null,dx=0;
-  c.onpointerdown=e=>{x0=e.clientX;dx=0;c.moved=false;c.classList.add('drag');c.setPointerCapture(e.pointerId);};
-  c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)>8)c.moved=true;
-    c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+  c.onpointerdown=e=>{x0=e.clientX;dx=0;c.classList.add('drag');c.setPointerCapture(e.pointerId);};
+  c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
     c.querySelector('.stamp.k').style.opacity=Math.max(0,Math.min(1,dx/110));c.querySelector('.stamp.c').style.opacity=Math.max(0,Math.min(1,-dx/110));};
   const up=()=>{if(x0===null)return;x0=null;c.classList.remove('drag');
-    if(Math.abs(dx)>110)decide(dx>0?'keep':'cut');
-    else{c.style.transform='';c.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0);}
-    setTimeout(()=>c.moved=false,0);};
+    if(Math.abs(dx)>110)decide(dx>0?'k':'c');else{c.style.transform='';c.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0);}};
   c.onpointerup=up;c.onpointercancel=up;}
-
-function picksText(){
-  const k=BUNDLES.filter(b=>ST.picks[b.name]==='keep').map(b=>b.name),x=BUNDLES.filter(b=>ST.picks[b.name]==='cut').map(b=>b.name),o=BUNDLES.filter(b=>!ST.picks[b.name]).map(b=>b.name);
-  return `Theme picks\nKeep (${k.length}): ${k.join(', ')||'none'}\nCut (${x.length}): ${x.join(', ')||'none'}`+(o.length?`\nNot seen (${o.length}): ${o.join(', ')}`:'');
-}
-async function copy(){const t=picksText();
-  try{await navigator.clipboard.writeText(t);toast('Picks copied, paste them in the chat');}
-  catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
-    try{document.execCommand('copy');toast('Picks copied, paste them in the chat');}catch(_){toast('Select the text and copy it');}a.remove();}
-  const o=$('#out');if(o)o.value=t;}
 function finish(){
   const d=document.createElement('div');d.className='done';
-  d.innerHTML=`<h2>${kept()} themes kept</h2><p>Copy your picks and paste them in the chat. Then we move on to the clips inside each theme.</p><textarea id="out" readonly></textarea><button class="btn primary" id="bCopy2">Copy picks</button><button class="btn" id="bAgain">Start over</button>`;
-  $('#stage').appendChild(d);$('#out').value=picksText();
-  $('#bCopy2').onclick=copy;
-  $('#bAgain').onclick=()=>{ST={picks:{},hist:[]};save();render();};
-}
+  d.innerHTML=`<h2>${kept(CUR)} kept</h2><p>You have seen every clip in this theme. Pull more, or go back and pick another theme.</p><button class="btn primary" id="bM2">Find more clips</button><button class="btn" id="bB2">Back to themes</button>`;
+  $('#stage').appendChild(d);$('#bM2').onclick=more;$('#bB2').onclick=home;}
+async function more(){toast('Searching Commons',1200);const a=await fetchMore(CUR);if(a)render();}
 
-$('#bKeep').onclick=()=>decide('keep');$('#bCut').onclick=()=>decide('cut');$('#bUndo').onclick=undo;$('#bCopy').onclick=copy;
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')decide('keep');else if(e.key==='ArrowLeft')decide('cut');else if((e.metaKey||e.ctrlKey)&&e.key==='z')undo();});
+function picksText(){
+  const lines=['Clip picks '+new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'})];
+  THEMES.forEach(([id,name])=>{const p=P(id);const k=Object.keys(p).filter(f=>p[f]==='k'),c=Object.keys(p).filter(f=>p[f]==='c');
+    if(!k.length&&!c.length)return;lines.push('',name+' ('+id+') keep '+k.length+':');k.forEach(f=>lines.push(f));if(c.length)lines.push('cut '+c.length+': '+c.join(', '));});
+  return lines.join('\n');}
+async function copyAll(){const t=picksText();
+  try{await navigator.clipboard.writeText(t);toast('Picks copied. Paste them in the chat.');}
+  catch(e){const a=$('#out');a.value=t;a.select();try{document.execCommand('copy');toast('Picks copied. Paste them in the chat.');}catch(_){toast('Copy failed. Try again.');}}}
+
+$('#back').onclick=home;$('#bKeep').onclick=()=>decide('k');$('#bCut').onclick=()=>decide('c');$('#bUndo').onclick=undo;$('#bMore').onclick=more;$('#bCopyAll').onclick=copyAll;
+addEventListener('keydown',e=>{if(!CUR)return;if(e.key==='ArrowRight')decide('k');else if(e.key==='ArrowLeft')decide('c');else if(e.key==='Escape')home();else if((e.metaKey||e.ctrlKey)&&e.key==='z')undo();});
 
 (async()=>{
-  try{const h=await (await fetch('index.html',{cache:'no-cache'})).text();
-    const m=h.match(/id="clips">([\s\S]*?)<\/script>/);CLIPS=m?JSON.parse(m[1]):[];}
+  try{const h=await (await fetch('index.html',{cache:'no-cache'})).text();const m=h.match(/id="clips">([\s\S]*?)<\/script>/);CLIPS=m?JSON.parse(m[1]):[];}
   catch(e){toast('Could not read the clip list');}
-  render();
-})();
+  home();})();
 </script>
 </body>
 </html>
