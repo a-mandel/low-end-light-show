@@ -87,10 +87,12 @@ const THEMES=[
 ];
 const EXTRA_Q={roadtrip:['Joshua Tree','Mojave Desert driving','Nevada highway','neon motel sign'],brutalist:['Barbican','concrete building drone','Habitat 67'],psychedelic:['kaleidoscope','fractal zoom','lava lamp']};
 const FLAG={'ALMA_aerial_view.webm':'Flagged: satellite dishes','Cerro_Armazones_drone_footage.webm':'Flagged: mining look','Time-lapse_of_cherry_tree_blossoms_in_Japan.webm':'Flagged: street trees','Cherry_Blossoms_Tidal_Basin_Washington_DC_2024-03-24_18-13-40_1.webm':'Flagged: street trees','Japan,_Tokyo_-_Imperial_Palace_cherry_blossoms_2014.webm':'Flagged: street trees'};
+const UNSAFE=/nud|naked|penis|genital|vagin|vulva|erect|sex|porn|erotic|masturb|ejacul|orgasm|fetish|bdsm|breast|topless|nipple|buttock|anus|anal|intercourse|coitus|semen|urinat|defecat|explicit|adult film|xxx|striptease|stripper|lingerie|bikini|gore|corpse|autopsy|surgery|execution/i;
 const KEY='lels-clip-review-v1',GOAL=16;
 const $=s=>document.querySelector(s);
 let ST={picks:{},hist:{},extra:{}};
 try{ST=Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(!ST.safe1){ST.extra={};ST.safe1=1;}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 function spLabel(){const b=document.getElementById('bSpeed');if(b)b.textContent={0.25:'¼×',0.5:'½×',1:'1×'}[SPEED];}
 const SPEEDS=[1,0.5,0.25];let SPEED=1;ST.rate=ST.rate||{};
@@ -113,9 +115,10 @@ async function resolve(files){const need=files.filter(f=>!(f in SRC));
       part.forEach(f=>{const p=pages.find(x=>x.title==='File:'+f.replace(/_/g,' '));const r=pickSrc(p);SRC[f]=r&&r.src?r:null;});
     }catch(e){part.forEach(f=>{if(!(f in SRC))SRC[f]=undefined;});}}}
 async function search(q,n){
-  try{const j=await (await fetch(API+'&generator=search&gsrnamespace=6&gsrlimit='+(n||30)+'&gsrsearch='+encodeURIComponent('filetype:video '+q)+'&prop=videoinfo&viprop=url|mime|derivatives|size')).json();
+  try{const j=await (await fetch(API+'&generator=search&gsrnamespace=6&gsrlimit='+(n||30)+'&gsrsearch='+encodeURIComponent('filetype:video '+q)+'&prop=videoinfo|categories&cllimit=max&viprop=url|mime|derivatives|size')).json();
     return Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0)).map(p=>{const f=p.title.replace(/^File:/,'').replace(/ /g,'_');const r=pickSrc(p);
-      if(!r||!r.src||r.dur<4||r.dur>1500)return null;SRC[f]=r;return f;}).filter(Boolean);
+      if(!r||!r.src||r.dur<4||r.dur>1500)return null;
+      if(UNSAFE.test(p.title+' '+(p.categories||[]).map(c=>c.title).join(' ')))return null;SRC[f]=r;return f;}).filter(Boolean);
   }catch(e){return [];}}
 async function fetchMore(id,quiet){
   const t=THEMES.find(x=>x[0]===id);const qs=[t[2]].concat(EXTRA_Q[id]||[]);
