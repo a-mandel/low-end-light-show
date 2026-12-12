@@ -64,6 +64,7 @@ nav .keep{background:#143a1f;color:#8af0a5}
       <button id="bUndo">Undo</button>
       <button id="bCut" class="big cut" title="Cut (left arrow)">Cut</button>
       <button id="bKeep" class="big keep" title="Keep (right arrow)">Keep</button>
+      <button id="bSpeed">1×</button>
       <button id="bMore">More</button>
     </nav>
   </div>
@@ -73,6 +74,7 @@ nav .keep{background:#143a1f;color:#8af0a5}
 <script>
 /* Clip review stack. Reads the clip list from index.html and never writes to it.
    Each theme gets its app clips plus fresh Wikimedia Commons candidates.
+   André sets each kept clip's base speed here (1, 1/2, 1/4); it rides along in the picks.
    Picks stay in this browser; Copy all picks puts a list on the clipboard to paste in the chat. */
 const THEMES=[
   ['desert','Desert','sand dunes aerial'],['sunrise','Sunrise','sunrise timelapse'],['sun','Sun','solar dynamics observatory'],['blossom','Blossom','flower blooming timelapse'],
@@ -90,6 +92,8 @@ const $=s=>document.querySelector(s);
 let ST={picks:{},hist:{},extra:{}};
 try{ST=Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+function spLabel(){const b=document.getElementById('bSpeed');if(b)b.textContent={0.25:'¼×',0.5:'½×',1:'1×'}[SPEED];}
+const SPEEDS=[1,0.5,0.25];let SPEED=1;ST.rate=ST.rate||{};
 let CLIPS=[],SRC={},CUR=null,pos=-1,cur=null,RT=0;
 const API='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*';
 
@@ -146,7 +150,7 @@ function makeCard(it,back){
   const r=SRC[it.f];
   if(r&&r.src){const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload=back?'metadata':'auto';v.autoplay=!back;
     v.onloadedmetadata=()=>{if(v.duration>40)v.currentTime=Math.min(v.duration*0.2,60);};
-    v.onplaying=()=>{const m=c.querySelector('.msg');if(m)m.remove();};
+    v.defaultPlaybackRate=SPEED;v.playbackRate=SPEED;v.onplaying=()=>{v.playbackRate=SPEED;const m=c.querySelector('.msg');if(m)m.remove();};
     v.onerror=()=>{const m=c.querySelector('.msg');if(m)m.textContent='This clip will not play here. Swipe it away.';};
     v.src=r.src;c.insertBefore(v,c.firstChild);if(!back)v.play().catch(()=>{});}
   else c.querySelector('.msg').textContent=r===null?'Clip missing on Commons. Swipe it away.':'Could not reach Commons. Check the connection.';
@@ -160,10 +164,11 @@ async function render(){
   const n=nextOpen(pos+1);
   await resolve(L.slice(pos,pos+6).map(x=>x.f));if(my!==RT)return;
   if(n>=0)$('#stage').appendChild(makeCard(L[n],true));
+  SPEED=ST.rate[L[pos].f]||1;spLabel();
   cur=makeCard(L[pos],false);$('#stage').appendChild(cur);drag(cur);}
 function decide(v){
   if(!cur||pos<0)return;const c=cur;cur=null;const f=list(CUR)[pos].f;
-  P(CUR)[f]=v;(ST.hist[CUR]=ST.hist[CUR]||[]).push(f);save();
+  P(CUR)[f]=v;if(v==='k'&&SPEED!==1)ST.rate[f]=SPEED;else delete ST.rate[f];(ST.hist[CUR]=ST.hist[CUR]||[]).push(f);save();
   c.style.transform=`translateX(${v==='k'?120:-120}vw) rotate(${v==='k'?20:-20}deg)`;c.style.opacity=0;
   setTimeout(()=>{stopV(c);render();},220);
   if(v==='k'&&kept(CUR)===GOAL)toast(GOAL+' kept for this theme. Keep going if you like.',2600);}
@@ -184,13 +189,15 @@ async function more(){toast('Searching Commons',1200);const a=await fetchMore(CU
 function picksText(){
   const lines=['Clip picks '+new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'})];
   THEMES.forEach(([id,name])=>{const p=P(id);const k=Object.keys(p).filter(f=>p[f]==='k'),c=Object.keys(p).filter(f=>p[f]==='c');
-    if(!k.length&&!c.length)return;lines.push('',name+' ('+id+') keep '+k.length+':');k.forEach(f=>lines.push(f));if(c.length)lines.push('cut '+c.length+': '+c.join(', '));});
+    if(!k.length&&!c.length)return;lines.push('',name+' ('+id+') keep '+k.length+':');k.forEach(f=>lines.push(f+(ST.rate[f]?' @ '+ST.rate[f]+'x':'')));if(c.length)lines.push('cut '+c.length+': '+c.join(', '));});
   return lines.join('\n');}
 async function copyAll(){const t=picksText();
   try{await navigator.clipboard.writeText(t);toast('Picks copied. Paste them in the chat.');}
   catch(e){const a=$('#out');a.value=t;a.select();try{document.execCommand('copy');toast('Picks copied. Paste them in the chat.');}catch(_){toast('Copy failed. Try again.');}}}
 
-$('#back').onclick=home;$('#bKeep').onclick=()=>decide('k');$('#bCut').onclick=()=>decide('c');$('#bUndo').onclick=undo;$('#bMore').onclick=more;$('#bCopyAll').onclick=copyAll;
+$('#back').onclick=home;$('#bKeep').onclick=()=>decide('k');$('#bCut').onclick=()=>decide('c');$('#bUndo').onclick=undo;$('#bMore').onclick=more;
+
+$('#bSpeed').onclick=()=>{SPEED=SPEEDS[(SPEEDS.indexOf(SPEED)+1)%SPEEDS.length];spLabel();document.querySelectorAll('.card video').forEach(v=>{v.defaultPlaybackRate=SPEED;v.playbackRate=SPEED;});toast('This clip at '+{0.25:'quarter',0.5:'half',1:'normal'}[SPEED]+' speed. Keep saves it.');};$('#bCopyAll').onclick=copyAll;
 addEventListener('keydown',e=>{if(!CUR)return;if(e.key==='ArrowRight')decide('k');else if(e.key==='ArrowLeft')decide('c');else if(e.key==='Escape')home();else if((e.metaKey||e.ctrlKey)&&e.key==='z')undo();});
 
 (async()=>{
